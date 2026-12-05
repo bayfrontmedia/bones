@@ -115,6 +115,10 @@ class RouterDispatcher
 
             // File
 
+            if (!is_string(Arr::get($route, 'destination'))) {
+                throw new ServiceException('Router unable to dispatch: invalid destination');
+            }
+
             if (str_starts_with(Arr::get($route, 'destination', ''), '@')) {
 
                 $file = App::getConfig('router.files_root_path') . '/' . ltrim(Arr::get($route, 'destination', ''), '@');

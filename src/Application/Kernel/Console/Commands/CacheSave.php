@@ -80,13 +80,7 @@ class CacheSave extends Command
 
                     if ($item->isFile() && $item->getExtension() == 'php') {
 
-                        $namespace = ltrim(str_replace([
-                            '.php',
-                            '/'
-                        ], [
-                            '',
-                            '\\'
-                        ], str_replace($dir, '', $item->getPathName())), '\\');
+                        $namespace = ltrim(str_replace(DIRECTORY_SEPARATOR, '\\', substr($item->getPathname(), strlen($dir), -4)), '\\');
 
                         $classes[] = App::getConfig('app.namespace', '') . 'Console\Commands\\' . $namespace;
 
@@ -188,13 +182,7 @@ class CacheSave extends Command
 
                     if ($item->isFile() && $item->getExtension() == 'php') {
 
-                        $namespace = ltrim(str_replace([
-                            '.php',
-                            '/'
-                        ], [
-                            '',
-                            '\\'
-                        ], str_replace($dir, '', $item->getPathName())), '\\');
+                        $namespace = ltrim(str_replace(DIRECTORY_SEPARATOR, '\\', substr($item->getPathname(), strlen($dir), -4)), '\\');
 
                         $classes[] = App::getConfig('app.namespace', '') . 'Events\\' . $namespace;
 
@@ -243,13 +231,7 @@ class CacheSave extends Command
 
                     if ($item->isFile() && $item->getExtension() == 'php') {
 
-                        $namespace = ltrim(str_replace([
-                            '.php',
-                            '/'
-                        ], [
-                            '',
-                            '\\'
-                        ], str_replace($dir, '', $item->getPathName())), '\\');
+                        $namespace = ltrim(str_replace(DIRECTORY_SEPARATOR, '\\', substr($item->getPathname(), strlen($dir), -4)), '\\');
 
                         $classes[] = App::getConfig('app.namespace', '') . 'Filters\\' . $namespace;
 
