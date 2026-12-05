@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2336fced8756855608eca833522f0dbf",
+    "content-hash": "ddbd3b7a2fecf49bfe65d020513c13ca",
     "packages": [
         {
             "name": "bayfrontmedia/container",
