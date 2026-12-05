@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities
 
+## [6.0.0]- Upcoming
+
+### Changed
+
+- Updated minimum PHP version to 8.4
+
 ## [5.3.8]- 2026.12.05
 
 ### Changed

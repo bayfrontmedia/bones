@@ -30,7 +30,7 @@
     }
   },
   "require": {
-    "php": "^8.0",
+    "php": "^8.4",
     "ext-json": "*",
     "bayfrontmedia/container": "^3.0",
     "bayfrontmedia/cron-scheduler": "^2.0",
@@ -40,11 +40,20 @@
     "bayfrontmedia/php-http-request": "^v3.1",
     "bayfrontmedia/php-http-response": "^2.0",
     "bayfrontmedia/php-time-helpers": "^2.3",
-    "bayfrontmedia/route-it": "^3.1",
-    "bayfrontmedia/simple-pdo": "^5.4",
+    "bayfrontmedia/route-it": "^3.2",
+    "bayfrontmedia/simple-pdo": "dev-v6-dev as 6.0",
     "bayfrontmedia/veil": "^2.1",
-    "filp/whoops": "^2.18",
-    "symfony/console": "^7.4",
-    "vlucas/phpdotenv": "^5.6"
-  }
+    "filp/whoops": "^2.19",
+    "symfony/console": "^8.2",
+    "vlucas/phpdotenv": "^5.8"
+  },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "/Users/john/Documents/dev/github/bayfrontmedia/simple-pdo",
+      "options": {
+        "symlink": true
+      }
+    }
+  ]
 }
