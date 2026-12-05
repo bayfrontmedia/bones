@@ -114,7 +114,8 @@ Create a file named `index.php` at the public web root of your project (`/public
 
 use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Bones\Bones;
-use Bayfront\Bones\BonesConstructor;use Bayfront\HttpRequest\Request;
+use Bayfront\Bones\BonesConstructor;
+use Bayfront\HttpRequest\Request;
 
 // -------------------- Use Composer's autoloader --------------------
 
