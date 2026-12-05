@@ -150,7 +150,7 @@ class Bones
         Constants::define('APP_STORAGE_PATH', Constants::get('APP_BASE_PATH') . '/storage');
         Constants::define('BONES_BASE_PATH', rtrim(dirname(__FILE__, 2), '/'));
         Constants::define('BONES_RESOURCES_PATH', Constants::get('BONES_BASE_PATH') . '/resources');
-        Constants::define('BONES_VERSION', '5.3.7');
+        Constants::define('BONES_VERSION', '5.3.8');
         // ------------------------- Load environment variables -------------------------
 
         if (file_exists(App::basePath('/.env'))) {
@@ -167,7 +167,13 @@ class Bones
          * cached config values.
          */
 
-        $encryptor = new Encryptor(App::getEnv('APP_KEY'));
+        $app_key = App::getEnv('APP_KEY');
+
+        if (!is_string($app_key) || $app_key === '') {
+            throw new InvalidConfigurationException('Unable to start: APP_KEY is missing');
+        }
+
+        $encryptor = new Encryptor($app_key);
 
         self::$container->set(get_class($encryptor), $encryptor);
         self::$container->setAlias('encryptor', get_class($encryptor));
@@ -286,6 +292,10 @@ class Bones
 
         set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 
+            if (!(error_reporting() & $errno)) { // Suppressed using @ or not reported
+                return false;
+            }
+
             $ename = 'Unknown error';
 
             // Get name of error from its number
@@ -296,7 +306,7 @@ class Bones
 
                 if (str_starts_with($key, 'E_') && $errno == $value) {
 
-                    $ename = ltrim($key, 'E_');
+                    $ename = substr($key, 2);
                     break;
 
                 }
@@ -360,7 +370,9 @@ class Bones
             ];
 
             if (!is_dir($scheduler_config['lock_file_path'])) { // Prevent Cron constructor from throwing an exception
-                mkdir($scheduler_config['lock_file_path'], 0755, true);
+                if (!mkdir($scheduler_config['lock_file_path'], 0755, true) && !is_dir($scheduler_config['lock_file_path'])) {
+                    throw new InvalidConfigurationException('Unable to create scheduler lock file path');
+                }
             }
 
             $this->interface_services['scheduler'] = new Cron($scheduler_config['lock_file_path'], $scheduler_config['output_file']);
@@ -459,7 +471,11 @@ class Bones
 
             $down = json_decode(file_get_contents(App::storagePath('/bones/down.json')), true);
 
-            if (!in_array(Request::getIp(), Arr::get($down, 'allow', []))) {
+            if (!is_array($down)) {
+                $down = [];
+            }
+
+            if (!in_array(Request::getIp(), (array)Arr::get($down, 'allow', []))) {
                 App::abort(503, Arr::get($down, 'message', ''));
             }
 
@@ -579,6 +595,10 @@ class Bones
 
                 $cache = json_decode(file_get_contents(App::storagePath('/bones/cache/events.json')), true);
 
+                if (!is_array($cache)) {
+                    $cache = [];
+                }
+
                 foreach ($cache as $class) {
                     $events->addSubscriptions(self::$container->make($class));
                 }
@@ -591,13 +611,7 @@ class Bones
 
                     if ($item->isFile() && $item->getExtension() == 'php') {
 
-                        $namespace = ltrim(str_replace([
-                            '.php',
-                            '/'
-                        ], [
-                            '',
-                            '\\'
-                        ], str_replace($dir, '', $item->getPathName())), '\\');
+                        $namespace = ltrim(str_replace(DIRECTORY_SEPARATOR, '\\', substr($item->getPathname(), strlen($dir), -4)), '\\');
 
                         $class = App::getConfig('app.namespace', '') . 'Events\\' . $namespace;
 
@@ -634,6 +648,10 @@ class Bones
 
                 $cache = json_decode(file_get_contents(App::storagePath('/bones/cache/filters.json')), true);
 
+                if (!is_array($cache)) {
+                    $cache = [];
+                }
+
                 foreach ($cache as $class) {
                     $filters->addSubscriptions(self::$container->make($class));
                 }
@@ -646,13 +664,7 @@ class Bones
 
                     if ($item->isFile() && $item->getExtension() == 'php') {
 
-                        $namespace = ltrim(str_replace([
-                            '.php',
-                            '/'
-                        ], [
-                            '',
-                            '\\'
-                        ], str_replace($dir, '', $item->getPathName())), '\\');
+                        $namespace = ltrim(str_replace(DIRECTORY_SEPARATOR, '\\', substr($item->getPathname(), strlen($dir), -4)), '\\');
 
                         $class = App::getConfig('app.namespace', '') . 'Filters\\' . $namespace;
 
@@ -688,6 +700,10 @@ class Bones
 
                 $cache = json_decode(file_get_contents(App::storagePath('/bones/cache/commands.json')), true);
 
+                if (!is_array($cache)) {
+                    $cache = [];
+                }
+
                 foreach ($cache as $class) {
 
                     $command = self::$container->make($class);
@@ -703,13 +719,7 @@ class Bones
 
                     if ($item->isFile() && $item->getExtension() == 'php') {
 
-                        $namespace = ltrim(str_replace([
-                            '.php',
-                            '/'
-                        ], [
-                            '',
-                            '\\'
-                        ], str_replace($dir, '', $item->getPathName())), '\\');
+                        $namespace = ltrim(str_replace(DIRECTORY_SEPARATOR, '\\', substr($item->getPathname(), strlen($dir), -4)), '\\');
 
                         $class = App::getConfig('app.namespace', '') . 'Console\Commands\\' . $namespace;
 

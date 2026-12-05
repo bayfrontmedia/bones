@@ -45,7 +45,7 @@ class App
 
     public static function isDebug(): bool
     {
-        return self::getConfig('app.debug', true);
+        return filter_var(self::getConfig('app.debug', true), FILTER_VALIDATE_BOOLEAN);
     }
 
     /**
@@ -141,7 +141,8 @@ class App
                 $encryptor = self::get('Bayfront\Encryptor\Encryptor');
 
                 self::$config_cached = true;
-                self::$config = json_decode($encryptor->decryptString(file_get_contents(self::storagePath('/bones/cache/config'))), true);
+                $decoded = json_decode($encryptor->decryptString(file_get_contents(self::storagePath('/bones/cache/config'))), true);
+                self::$config = is_array($decoded) ? $decoded : [];
 
             } catch (Exception) { // Fail silently
 
