@@ -79,6 +79,7 @@ Create a file named `bones` at the base path of your project with the following 
 use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Bones\Bones;
 use Bayfront\Bones\BonesConstructor;
+use Bayfront\HttpRequest\Request;
 
 // -------------------- Use Composer's autoloader --------------------
 
@@ -89,10 +90,12 @@ require __DIR__ . '/vendor/autoload.php';
 $base_path = $_ENV['APP_BASE_PATH'] ?? dirname(__FILE__);
 $public_path = $_ENV['APP_PUBLIC_PATH'] ?? $base_path . '/public';
 
+$request = new Request();
+
 $bones = new Bones(new BonesConstructor([
     'base_path' => $base_path,
     'public_path' => $public_path
-]));
+]), $request);
 
 $bones->start(App::INTERFACE_CLI);
 ```
@@ -111,7 +114,7 @@ Create a file named `index.php` at the public web root of your project (`/public
 
 use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Bones\Bones;
-use Bayfront\Bones\BonesConstructor;
+use Bayfront\Bones\BonesConstructor;use Bayfront\HttpRequest\Request;
 
 // -------------------- Use Composer's autoloader --------------------
 
@@ -122,10 +125,12 @@ require __DIR__ . '/../vendor/autoload.php';
 $base_path = $_ENV['APP_BASE_PATH'] ?? dirname(__DIR__);
 $public_path = $_ENV['APP_PUBLIC_PATH'] ?? $base_path . '/public';
 
+$request = new Request();
+
 $bones = new Bones(new BonesConstructor([
     'base_path' => $base_path,
     'public_path' => $public_path
-]));
+]), $request);
 
 $bones->start(App::INTERFACE_HTTP);
 ```

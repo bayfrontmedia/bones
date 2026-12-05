@@ -37,10 +37,10 @@
     "bayfrontmedia/encryptor": "^2.0",
     "bayfrontmedia/php-array-helpers": "^2.2",
     "bayfrontmedia/php-hooks": "^2.0",
-    "bayfrontmedia/php-http-request": "^v3.1",
+    "bayfrontmedia/php-http-request": "^v4.0",
     "bayfrontmedia/php-http-response": "^2.0",
     "bayfrontmedia/php-time-helpers": "^2.3",
-    "bayfrontmedia/route-it": "^3.2",
+    "bayfrontmedia/route-it": "dev-v4-dev as 4.0",
     "bayfrontmedia/simple-pdo": "dev-v6-dev as 6.0",
     "bayfrontmedia/veil": "^2.2",
     "filp/whoops": "^2.19",
@@ -48,6 +48,13 @@
     "vlucas/phpdotenv": "^5.8"
   },
   "repositories": [
+    {
+      "type": "path",
+      "url": "/Users/john/Documents/dev/github/bayfrontmedia/route-it",
+      "options": {
+        "symlink": true
+      }
+    },
     {
       "type": "path",
       "url": "/Users/john/Documents/dev/github/bayfrontmedia/simple-pdo",

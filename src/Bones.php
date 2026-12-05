@@ -48,6 +48,7 @@ use Bayfront\Container\NotFoundException;
 use Bayfront\CronScheduler\Cron;
 use Bayfront\CronScheduler\FilesystemException;
 use Bayfront\Encryptor\Encryptor;
+use Bayfront\Encryptor\InvalidCipherException;
 use Bayfront\Hooks\Hooks;
 use Bayfront\HttpRequest\Request;
 use Bayfront\HttpResponse\InvalidStatusCodeException;
@@ -73,12 +74,15 @@ class Bones
 
     public static Container $container;
 
+    private Request $request;
+
     /**
      * @param BonesConstructorInterface $constructor
+     * @param Request $request
      * @throws ConstantAlreadyDefinedException
      */
 
-    public function __construct(BonesConstructorInterface $constructor)
+    public function __construct(BonesConstructorInterface $constructor, Request $request)
     {
 
         Constants::define('BONES_START', microtime(true));
@@ -88,6 +92,8 @@ class Bones
         // ------------------------- Create service container -------------------------
 
         self::$container = new Container();
+
+        $this->request = $request;
 
     }
 
@@ -119,20 +125,22 @@ class Bones
      *
      * @param string $interface
      * @return void
+     * @throws ConfigurationException
      * @throws ConstantAlreadyDefinedException
      * @throws ContainerException
      * @throws DispatchException
      * @throws ErrorException
+     * @throws FilesystemException
+     * @throws HttpException
+     * @throws InvalidArgumentException
      * @throws InvalidConfigurationException
+     * @throws InvalidDatabaseException
      * @throws InvalidStatusCodeException
      * @throws NotFoundException
      * @throws ServiceException
-     * @throws UndefinedConstantException
-     * @throws FilesystemException
-     * @throws ConfigurationException
-     * @throws InvalidDatabaseException
      * @throws UnableToConnectException
-     * @throws Exception
+     * @throws UndefinedConstantException
+     * @throws InvalidCipherException
      */
 
     public function start(string $interface): void
@@ -339,6 +347,11 @@ class Bones
 
         // ------------------------- Add services to the container -------------------------
 
+        // ------------------------- Request -------------------------
+
+        self::$container->set(get_class($this->request), $this->request);
+        self::$container->setAlias('request', get_class($this->request));
+
         // ------------------------- Response (required) -------------------------
 
         $response = new Response();
@@ -397,7 +410,7 @@ class Bones
 
         if (is_array(App::getConfig('router'))) {
 
-            $this->interface_services['router'] = new Router(App::getConfig('router'));
+            $this->interface_services['router'] = new Router($this->request, App::getConfig('router'));
 
             self::$container->set(get_class($this->interface_services['router']), $this->interface_services['router']);
             self::$container->setAlias('router', get_class($this->interface_services['router']));
@@ -475,7 +488,7 @@ class Bones
                 $down = [];
             }
 
-            if (!in_array(Request::getIp(), (array)Arr::get($down, 'allow', []))) {
+            if (!in_array($this->request->getIp(), (array)Arr::get($down, 'allow', []))) {
                 App::abort(503, Arr::get($down, 'message', ''));
             }
 

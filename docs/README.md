@@ -84,6 +84,7 @@ Bones will automatically place the following services into the container:
 - [Encryptor](services/encryptor.md)
 - [Events](services/events.md)
 - [Filters](services/filters.md)
+- [Request](services/request.md)
 - [Response](services/response.md)
 
 Depending on your installation configuration, Bones may use these place additional services into the container:

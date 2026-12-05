@@ -6,7 +6,6 @@ use Bayfront\ArrayHelpers\Arr;
 use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Container\ContainerException;
 use Bayfront\Container\NotFoundException;
-use Bayfront\HttpRequest\Request;
 use Bayfront\HttpResponse\Response;
 use Throwable;
 use Whoops\Handler\PlainTextHandler;
@@ -36,7 +35,7 @@ abstract class ExceptionHandler
                 'message' => $message,
                 'type' => get_class($e),
                 'code' => (string)$e->getCode(),
-                'path' => (App::getInterface() == App::INTERFACE_HTTP) ? Request::getRequest(Request::PART_PATH) : '',
+                'path' => (App::getInterface() == App::INTERFACE_HTTP) ? parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) : '',
                 'timestamp' => date('c')
             ]
         ];
@@ -75,6 +74,24 @@ abstract class ExceptionHandler
 
         return $data;
 
+    }
+
+    /**
+     * Does the request want a JSON response?
+     * @return bool
+     */
+    protected function wantsJson(): bool
+    {
+
+        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+        $jsonPos = strpos($accept, 'application/json');
+        $htmlPos = strpos($accept, 'text/html');
+
+        if ($jsonPos === false) {
+            return false;
+        }
+
+        return $htmlPos === false || $jsonPos < $htmlPos;
     }
 
     /**
@@ -140,7 +157,7 @@ abstract class ExceptionHandler
 
         // Send response
 
-        if (Request::wantsJson()) { // Send response as JSON
+        if ($this->wantsJson()) { // Send response as JSON
 
             $response->sendJson($data);
 
