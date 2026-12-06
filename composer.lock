@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8a63c20f4642ab7ac546e33d6c824994",
+    "content-hash": "065981e50c942f40ae6a59433798ff83",
     "packages": [
         {
             "name": "bayfrontmedia/container",
@@ -215,21 +215,18 @@
         },
         {
             "name": "bayfrontmedia/php-hooks",
-            "version": "v2.0.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/bayfrontmedia/php-hooks.git",
-                "reference": "59aa54681316f6b52c2cd9713132bf47a29520ea"
-            },
+            "version": "dev-v3-dev",
             "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/php-hooks/zipball/59aa54681316f6b52c2cd9713132bf47a29520ea",
-                "reference": "59aa54681316f6b52c2cd9713132bf47a29520ea",
-                "shasum": ""
+                "type": "path",
+                "url": "/Users/john/Documents/dev/github/bayfrontmedia/php-hooks",
+                "reference": "f5dddf460584f52a760bdd19be9e1a15718d70ef"
             },
             "require": {
-                "bayfrontmedia/php-array-helpers": "^2.0",
-                "php": "^8.0"
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^12.5 || ^13.5"
             },
             "type": "library",
             "autoload": {
@@ -237,7 +234,19 @@
                     "Bayfront\\Hooks\\": "src/"
                 }
             },
-            "notification-url": "https://packagist.org/downloads/",
+            "autoload-dev": {
+                "psr-4": {
+                    "Bayfront\\Hooks\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "phpunit"
+                ],
+                "analyse": [
+                    "phpstan analyse"
+                ]
+            },
             "license": [
                 "MIT"
             ],
@@ -258,11 +267,12 @@
                 "php"
             ],
             "support": {
-                "issues": "https://github.com/bayfrontmedia/php-hooks/issues",
-                "source": "https://github.com/bayfrontmedia/php-hooks/tree/v2.0.1"
+                "issues": "https://github.com/bayfrontmedia/php-hooks/issues"
             },
-            "time": "2024-12-23T20:11:06+00:00",
-            "published-time": "2024-12-23T20:11:41+00:00"
+            "transport-options": {
+                "symlink": true,
+                "relative": false
+            }
         },
         {
             "name": "bayfrontmedia/php-http-request",
@@ -2132,6 +2142,12 @@
     "packages-dev": [],
     "aliases": [
         {
+            "package": "bayfrontmedia/php-hooks",
+            "version": "dev-v3-dev",
+            "alias": "3.0",
+            "alias_normalized": "3.0.0.0"
+        },
+        {
             "package": "bayfrontmedia/route-it",
             "version": "dev-v4-dev",
             "alias": "4.0",
@@ -2146,6 +2162,7 @@
     ],
     "minimum-stability": "stable",
     "stability-flags": {
+        "bayfrontmedia/php-hooks": 20,
         "bayfrontmedia/route-it": 20,
         "bayfrontmedia/simple-pdo": 20
     },

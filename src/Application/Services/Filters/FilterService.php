@@ -4,14 +4,14 @@ namespace Bayfront\Bones\Application\Services\Filters;
 
 use Bayfront\Bones\Exceptions\ServiceException;
 use Bayfront\Bones\Interfaces\FilterSubscriberInterface;
-use Bayfront\Hooks\Hooks;
+use Bayfront\Hooks\HooksInterface;
 
 class FilterService
 {
 
-    protected Hooks $hooks;
+    protected HooksInterface $hooks;
 
-    public function __construct(Hooks $hooks)
+    public function __construct(HooksInterface $hooks)
     {
         $this->hooks = $hooks;
     }
