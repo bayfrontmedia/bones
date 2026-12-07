@@ -51,7 +51,7 @@ use Bayfront\Encryptor\Encryptor;
 use Bayfront\Encryptor\InvalidCipherException;
 use Bayfront\Hooks\Hooks;
 use Bayfront\HttpRequest\Request;
-use Bayfront\HttpResponse\InvalidStatusCodeException;
+use Bayfront\HttpResponse\Exceptions\InvalidStatusCodeException;
 use Bayfront\HttpResponse\Response;
 use Bayfront\RouteIt\DispatchException;
 use Bayfront\RouteIt\Router;
@@ -133,14 +133,14 @@ class Bones
      * @throws FilesystemException
      * @throws HttpException
      * @throws InvalidArgumentException
+     * @throws InvalidCipherException
      * @throws InvalidConfigurationException
      * @throws InvalidDatabaseException
-     * @throws InvalidStatusCodeException
      * @throws NotFoundException
      * @throws ServiceException
      * @throws UnableToConnectException
      * @throws UndefinedConstantException
-     * @throws InvalidCipherException
+     * @throws InvalidStatusCodeException
      */
 
     public function start(string $interface): void
@@ -227,7 +227,7 @@ class Bones
              * set status code to default of 500.
              */
 
-            if ($response->getStatusCode()['code'] < 400) {
+            if ($response->getStatusCode() < 400) {
                 $response->setStatusCode(500); // Default status code
             }
 
@@ -410,7 +410,7 @@ class Bones
 
         if (is_array(App::getConfig('router'))) {
 
-            $this->interface_services['router'] = new Router($this->request, App::getConfig('router'));
+            $this->interface_services['router'] = new Router($this->request, $response, App::getConfig('router'));
 
             self::$container->set(get_class($this->interface_services['router']), $this->interface_services['router']);
             self::$container->setAlias('router', get_class($this->interface_services['router']));

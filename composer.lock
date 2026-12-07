@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6042cc079abda974460c36edc5398b1f",
+    "content-hash": "255c5ba1e5f700dcc4f5c32935c1d519",
     "packages": [
         {
             "name": "bayfrontmedia/container",
@@ -339,21 +339,30 @@
         },
         {
             "name": "bayfrontmedia/php-http-response",
-            "version": "v2.0.3",
+            "version": "v3.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/php-http-response.git",
-                "reference": "f53df406cf2ed0cf416a56e1abbccf41e16517c7"
+                "reference": "78fc6c1ec257a9f33c95ef165657974800d5d8dd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/php-http-response/zipball/f53df406cf2ed0cf416a56e1abbccf41e16517c7",
-                "reference": "f53df406cf2ed0cf416a56e1abbccf41e16517c7",
+                "url": "https://api.github.com/repos/bayfrontmedia/php-http-response/zipball/78fc6c1ec257a9f33c95ef165657974800d5d8dd",
+                "reference": "78fc6c1ec257a9f33c95ef165657974800d5d8dd",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "php": "^8.0"
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "nyholm/psr7": "^1.8",
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^12.5 || ^13.5",
+                "psr/http-message": "^1.1 || ^2.0"
+            },
+            "suggest": {
+                "psr/http-message": "Required to create responses from PSR-7 responses with Response::fromPsr7()"
             },
             "type": "library",
             "autoload": {
@@ -385,10 +394,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/php-http-response/issues",
-                "source": "https://github.com/bayfrontmedia/php-http-response/tree/v2.0.3"
+                "source": "https://github.com/bayfrontmedia/php-http-response/tree/v3.0.0"
             },
-            "time": "2024-12-26T19:24:36+00:00",
-            "published-time": "2024-12-26T19:25:09+00:00"
+            "time": "2026-12-07T18:15:46+00:00",
+            "published-time": "2026-12-07T18:16:17+00:00"
         },
         {
             "name": "bayfrontmedia/php-sanitize",
@@ -553,21 +562,21 @@
         },
         {
             "name": "bayfrontmedia/route-it",
-            "version": "v4.0.0",
+            "version": "v4.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/route-it.git",
-                "reference": "d932ac999d36b05b1c95123b4e6137adcad9f5c7"
+                "reference": "3eb191569045826bf58970729940af846e8d843d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/route-it/zipball/d932ac999d36b05b1c95123b4e6137adcad9f5c7",
-                "reference": "d932ac999d36b05b1c95123b4e6137adcad9f5c7",
+                "url": "https://api.github.com/repos/bayfrontmedia/route-it/zipball/3eb191569045826bf58970729940af846e8d843d",
+                "reference": "3eb191569045826bf58970729940af846e8d843d",
                 "shasum": ""
             },
             "require": {
                 "bayfrontmedia/php-http-request": "^4.0",
-                "bayfrontmedia/php-http-response": "^2.0",
+                "bayfrontmedia/php-http-response": "^3.0",
                 "ext-ctype": "*",
                 "php": "^8.4"
             },
@@ -604,10 +613,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/route-it/issues",
-                "source": "https://github.com/bayfrontmedia/route-it/tree/v4.0.0"
+                "source": "https://github.com/bayfrontmedia/route-it/tree/v4.1.0"
             },
-            "time": "2026-12-06T22:19:43+00:00",
-            "published-time": "2026-12-06T22:20:22+00:00"
+            "time": "2026-12-07T18:46:59+00:00",
+            "published-time": "2026-12-07T18:47:37+00:00"
         },
         {
             "name": "bayfrontmedia/simple-pdo",

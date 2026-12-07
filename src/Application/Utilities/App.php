@@ -10,7 +10,6 @@ use Bayfront\Bones\Exceptions\UndefinedConstantException;
 use Bayfront\Container\Container;
 use Bayfront\Container\ContainerException;
 use Bayfront\Container\NotFoundException;
-use Bayfront\HttpResponse\InvalidStatusCodeException;
 use Bayfront\HttpResponse\Response;
 use Exception;
 
@@ -21,10 +20,10 @@ class App
      * These constants can be used to check against the environment().
      */
 
-    public const ENV_DEV = 'dev';
-    public const ENV_STAGING = 'staging';
-    public const ENV_QA = 'qa';
-    public const ENV_PROD = 'prod';
+    public const string ENV_DEV = 'dev';
+    public const string ENV_STAGING = 'staging';
+    public const string ENV_QA = 'qa';
+    public const string ENV_PROD = 'prod';
 
     /**
      * Return app environment value.
@@ -52,8 +51,8 @@ class App
      * These constants can be used to check against the interface.
      */
 
-    public const INTERFACE_CLI = 'CLI';
-    public const INTERFACE_HTTP = 'HTTP';
+    public const string INTERFACE_CLI = 'CLI';
+    public const string INTERFACE_HTTP = 'HTTP';
 
     /**
      * Return app interface.
@@ -78,11 +77,11 @@ class App
      * NOTE: This method should rarely be used outside a config file.
      *
      * @param string $key
-     * @param $default (Default value to return if not existing)
+     * @param mixed $default (Default value to return if not existing)
      * @return mixed
      */
 
-    public static function getEnv(string $key, $default = null): mixed
+    public static function getEnv(string $key, mixed $default = null): mixed
     {
 
         if (isset($_ENV[$key])) {
@@ -420,6 +419,7 @@ class App
      * @param string $id
      * @return mixed
      * @throws NotFoundException
+     * @throws ContainerException
      */
 
     public static function get(string $id): mixed
@@ -433,12 +433,12 @@ class App
      *
      * @param string $class (Fully namespaced class name)
      * @param array $params (Additional parameters to pass to the class constructor)
-     * @return mixed
+     * @return string|object|null
      * @throws ContainerException
      * @throws NotFoundException
      */
 
-    public static function make(string $class, array $params = []): mixed
+    public static function make(string $class, array $params = []): string|null|object
     {
         return self::getContainer()->make($class, $params);
     }
@@ -479,12 +479,12 @@ class App
         try {
             $response = self::getContainer()->get('Bayfront\HttpResponse\Response');
             $response->setStatusCode($status_code)->setHeaders($headers);
-        } catch (NotFoundException|InvalidStatusCodeException) {
+        } catch (Exception) {
             throw new InvalidArgumentException('Unable to abort: invalid status code or response not found');
         }
 
         if ($message == '') {
-            $message = $response->getStatusCode()['phrase'];
+            $message = $response->getReasonPhrase();
         }
 
         throw new HttpException($message, $code);

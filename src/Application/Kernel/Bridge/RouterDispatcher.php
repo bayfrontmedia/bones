@@ -9,10 +9,11 @@ use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Bones\Exceptions\ServiceException;
 use Bayfront\Container\Container;
 use Bayfront\Container\ContainerException;
-use Bayfront\Container\NotFoundException;
-use Bayfront\HttpResponse\InvalidStatusCodeException;
+use Bayfront\HttpResponse\Exceptions\HeadersSentException;
+use Bayfront\HttpResponse\Exceptions\InvalidHeaderException;
+use Bayfront\HttpResponse\Exceptions\InvalidStatusCodeException;
+use Bayfront\HttpResponse\Exceptions\ResponseSentException;
 use Bayfront\HttpResponse\Response;
-use Bayfront\RouteIt\DispatchException;
 
 /**
  * Used to dispatch a Route-It route using the service container.
@@ -51,11 +52,12 @@ class RouterDispatcher
      * Dispatch route.
      *
      * @return mixed
-     * @throws DispatchException
-     * @throws InvalidStatusCodeException
      * @throws ContainerException
      * @throws ServiceException
-     * @throws NotFoundException
+     * @throws HeadersSentException
+     * @throws InvalidHeaderException
+     * @throws InvalidStatusCodeException
+     * @throws ResponseSentException
      */
 
     public function dispatchRoute(): mixed

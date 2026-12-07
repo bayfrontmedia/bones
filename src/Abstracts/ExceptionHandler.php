@@ -5,8 +5,11 @@ namespace Bayfront\Bones\Abstracts;
 use Bayfront\ArrayHelpers\Arr;
 use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Container\ContainerException;
-use Bayfront\Container\NotFoundException;
+use Bayfront\HttpResponse\Exceptions\HeadersSentException;
+use Bayfront\HttpResponse\Exceptions\InvalidHeaderException;
+use Bayfront\HttpResponse\Exceptions\ResponseSentException;
 use Bayfront\HttpResponse\Response;
+use JsonException;
 use Throwable;
 use Whoops\Handler\PlainTextHandler;
 use Whoops\Handler\PrettyPageHandler;
@@ -30,8 +33,8 @@ abstract class ExceptionHandler
         $data = [
             'success' => false,
             'error' => [
-                'status' => (string)$response->getStatusCode()['code'],
-                'error' => $response->getStatusCode()['phrase'],
+                'status' => (string)$response->getStatusCode(),
+                'error' => $response->getReasonPhrase(),
                 'message' => $message,
                 'type' => get_class($e),
                 'code' => (string)$e->getCode(),
@@ -130,8 +133,11 @@ abstract class ExceptionHandler
      * @param Throwable $e
      *
      * @return void
-     * @throws NotFoundException
      * @throws ContainerException
+     * @throws HeadersSentException
+     * @throws InvalidHeaderException
+     * @throws ResponseSentException
+     * @throws JsonException
      */
 
     public function respond(Response $response, Throwable $e): void
@@ -177,7 +183,7 @@ abstract class ExceptionHandler
 
                 $run->pushHandler($handler);
 
-                $run->sendHttpCode($response->getStatusCode()['code']);
+                $run->sendHttpCode($response->getStatusCode());
 
                 $run->handleException($e);
 
