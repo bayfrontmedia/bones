@@ -48,7 +48,7 @@ class ContainerList extends Command
 
         $return = [];
 
-        $contents = $this->container->getEntries();
+        $contents = $this->container->getIds();
         $aliases = $this->container->getAliases();
 
         foreach ($contents as $id) {
