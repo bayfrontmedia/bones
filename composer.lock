@@ -4,25 +4,29 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "297f3d54abc3f22016507669020425c5",
+    "content-hash": "9f8920fe0fb072f43002532ec8b812dd",
     "packages": [
         {
             "name": "bayfrontmedia/container",
-            "version": "v3.0.2",
+            "version": "v3.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/container.git",
-                "reference": "e5db8960224157190dbcc11a65045f374a0fd680"
+                "reference": "a60f09522b8d53b94dec6bb60c743b912942fe3d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/container/zipball/e5db8960224157190dbcc11a65045f374a0fd680",
-                "reference": "e5db8960224157190dbcc11a65045f374a0fd680",
+                "url": "https://api.github.com/repos/bayfrontmedia/container/zipball/a60f09522b8d53b94dec6bb60c743b912942fe3d",
+                "reference": "a60f09522b8d53b94dec6bb60c743b912942fe3d",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.0",
                 "psr/container": "^2.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -53,29 +57,33 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/container/issues",
-                "source": "https://github.com/bayfrontmedia/container/tree/v3.0.2"
+                "source": "https://github.com/bayfrontmedia/container/tree/v3.1.0"
             },
-            "time": "2026-08-04T15:46:46+00:00",
-            "published-time": "2026-08-04T15:47:51+00:00"
+            "time": "2026-12-09T12:46:43+00:00",
+            "published-time": "2026-12-09T12:47:15+00:00"
         },
         {
             "name": "bayfrontmedia/cron-scheduler",
-            "version": "v2.0.2",
+            "version": "v2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/cron-scheduler.git",
-                "reference": "ff3fb0fa3679362b61e2360e2de0fe8c16fd4d29"
+                "reference": "1b8da253dbf53fa6646698851469c3a9db1aa5a0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/cron-scheduler/zipball/ff3fb0fa3679362b61e2360e2de0fe8c16fd4d29",
-                "reference": "ff3fb0fa3679362b61e2360e2de0fe8c16fd4d29",
+                "url": "https://api.github.com/repos/bayfrontmedia/cron-scheduler/zipball/1b8da253dbf53fa6646698851469c3a9db1aa5a0",
+                "reference": "1b8da253dbf53fa6646698851469c3a9db1aa5a0",
                 "shasum": ""
             },
             "require": {
-                "bayfrontmedia/php-string-helpers": "^2.2",
-                "dragonmantank/cron-expression": "^3.4",
-                "php": "^8.0"
+                "bayfrontmedia/php-string-helpers": "^2.4",
+                "dragonmantank/cron-expression": "^3.6",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -104,29 +112,33 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/cron-scheduler/issues",
-                "source": "https://github.com/bayfrontmedia/cron-scheduler/tree/v2.0.2"
+                "source": "https://github.com/bayfrontmedia/cron-scheduler/tree/v2.1.0"
             },
-            "time": "2024-12-23T21:31:14+00:00",
-            "published-time": "2024-12-23T21:31:37+00:00"
+            "time": "2026-12-09T13:41:34+00:00",
+            "published-time": "2026-12-09T13:42:09+00:00"
         },
         {
             "name": "bayfrontmedia/encryptor",
-            "version": "v2.0.1",
+            "version": "v2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/encryptor.git",
-                "reference": "1a5abfc8f5b4a73a91bd365d35d769648ef164b2"
+                "reference": "457cb07527dbc22cfeefac516828b12a9b1149bf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/encryptor/zipball/1a5abfc8f5b4a73a91bd365d35d769648ef164b2",
-                "reference": "1a5abfc8f5b4a73a91bd365d35d769648ef164b2",
+                "url": "https://api.github.com/repos/bayfrontmedia/encryptor/zipball/457cb07527dbc22cfeefac516828b12a9b1149bf",
+                "reference": "457cb07527dbc22cfeefac516828b12a9b1149bf",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "ext-openssl": "*",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -158,27 +170,31 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/encryptor/issues",
-                "source": "https://github.com/bayfrontmedia/encryptor/tree/v2.0.1"
+                "source": "https://github.com/bayfrontmedia/encryptor/tree/v2.1.0"
             },
-            "time": "2024-12-23T21:28:44+00:00",
-            "published-time": "2024-12-23T21:29:39+00:00"
+            "time": "2026-12-09T11:52:13+00:00",
+            "published-time": "2026-12-09T11:52:45+00:00"
         },
         {
             "name": "bayfrontmedia/php-array-helpers",
-            "version": "v2.2.0",
+            "version": "v2.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/php-array-helpers.git",
-                "reference": "8f7c77a1ea46b95637503e6882c9ebf975ee3038"
+                "reference": "3ff71077cd05a974779c1b96e5dfbc92a3b1519b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/php-array-helpers/zipball/8f7c77a1ea46b95637503e6882c9ebf975ee3038",
-                "reference": "8f7c77a1ea46b95637503e6882c9ebf975ee3038",
+                "url": "https://api.github.com/repos/bayfrontmedia/php-array-helpers/zipball/3ff71077cd05a974779c1b96e5dfbc92a3b1519b",
+                "reference": "3ff71077cd05a974779c1b96e5dfbc92a3b1519b",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -208,28 +224,31 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/php-array-helpers/issues",
-                "source": "https://github.com/bayfrontmedia/php-array-helpers/tree/v2.2.0"
+                "source": "https://github.com/bayfrontmedia/php-array-helpers/tree/v2.3.0"
             },
-            "time": "2025-07-22T16:40:35+00:00",
-            "published-time": "2025-07-22T16:41:12+00:00"
+            "time": "2026-12-09T00:50:08+00:00",
+            "published-time": "2026-12-09T00:50:40+00:00"
         },
         {
             "name": "bayfrontmedia/php-hooks",
-            "version": "v2.0.1",
+            "version": "v2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/php-hooks.git",
-                "reference": "59aa54681316f6b52c2cd9713132bf47a29520ea"
+                "reference": "2aeabbe638641bb61bb3065b26f70495be05e6b1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/php-hooks/zipball/59aa54681316f6b52c2cd9713132bf47a29520ea",
-                "reference": "59aa54681316f6b52c2cd9713132bf47a29520ea",
+                "url": "https://api.github.com/repos/bayfrontmedia/php-hooks/zipball/2aeabbe638641bb61bb3065b26f70495be05e6b1",
+                "reference": "2aeabbe638641bb61bb3065b26f70495be05e6b1",
                 "shasum": ""
             },
             "require": {
-                "bayfrontmedia/php-array-helpers": "^2.0",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -259,28 +278,32 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/php-hooks/issues",
-                "source": "https://github.com/bayfrontmedia/php-hooks/tree/v2.0.1"
+                "source": "https://github.com/bayfrontmedia/php-hooks/tree/v2.1.0"
             },
-            "time": "2024-12-23T20:11:06+00:00",
-            "published-time": "2024-12-23T20:11:41+00:00"
+            "time": "2026-12-08T20:14:44+00:00",
+            "published-time": "2026-12-08T20:15:20+00:00"
         },
         {
             "name": "bayfrontmedia/php-http-request",
-            "version": "v3.1.2",
+            "version": "v3.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/php-http-request.git",
-                "reference": "73ed4ba7b0140548b22db02fe31fbfdb474376cf"
+                "reference": "6937b1e8a3d0ec8e2cb0290b5185e00f2e1b4888"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/php-http-request/zipball/73ed4ba7b0140548b22db02fe31fbfdb474376cf",
-                "reference": "73ed4ba7b0140548b22db02fe31fbfdb474376cf",
+                "url": "https://api.github.com/repos/bayfrontmedia/php-http-request/zipball/6937b1e8a3d0ec8e2cb0290b5185e00f2e1b4888",
+                "reference": "6937b1e8a3d0ec8e2cb0290b5185e00f2e1b4888",
                 "shasum": ""
             },
             "require": {
                 "bayfrontmedia/php-array-helpers": "^2.0",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -321,28 +344,32 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/php-http-request/issues",
-                "source": "https://github.com/bayfrontmedia/php-http-request/tree/v3.1.2"
+                "source": "https://github.com/bayfrontmedia/php-http-request/tree/v3.2.0"
             },
-            "time": "2024-12-25T12:25:19+00:00",
-            "published-time": "2024-12-25T12:25:47+00:00"
+            "time": "2026-12-08T03:19:24+00:00",
+            "published-time": "2026-12-08T03:19:50+00:00"
         },
         {
             "name": "bayfrontmedia/php-http-response",
-            "version": "v2.0.3",
+            "version": "v2.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/php-http-response.git",
-                "reference": "f53df406cf2ed0cf416a56e1abbccf41e16517c7"
+                "reference": "bee8dc02522cec578a1b476eae4a8d38b705b4f5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/php-http-response/zipball/f53df406cf2ed0cf416a56e1abbccf41e16517c7",
-                "reference": "f53df406cf2ed0cf416a56e1abbccf41e16517c7",
+                "url": "https://api.github.com/repos/bayfrontmedia/php-http-response/zipball/bee8dc02522cec578a1b476eae4a8d38b705b4f5",
+                "reference": "bee8dc02522cec578a1b476eae4a8d38b705b4f5",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -374,27 +401,32 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/php-http-response/issues",
-                "source": "https://github.com/bayfrontmedia/php-http-response/tree/v2.0.3"
+                "source": "https://github.com/bayfrontmedia/php-http-response/tree/v2.1.0"
             },
-            "time": "2024-12-26T19:24:36+00:00",
-            "published-time": "2024-12-26T19:25:09+00:00"
+            "time": "2026-12-08T03:40:27+00:00",
+            "published-time": "2026-12-08T03:40:58+00:00"
         },
         {
             "name": "bayfrontmedia/php-sanitize",
-            "version": "v2.1.2",
+            "version": "v2.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/php-sanitize.git",
-                "reference": "4e3d81455ad0dd8496171f806f32902a4063059c"
+                "reference": "4b23f2cfca0272806b314d2fe0f04226f3be9a64"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/php-sanitize/zipball/4e3d81455ad0dd8496171f806f32902a4063059c",
-                "reference": "4e3d81455ad0dd8496171f806f32902a4063059c",
+                "url": "https://api.github.com/repos/bayfrontmedia/php-sanitize/zipball/4b23f2cfca0272806b314d2fe0f04226f3be9a64",
+                "reference": "4b23f2cfca0272806b314d2fe0f04226f3be9a64",
                 "shasum": ""
             },
             "require": {
+                "ext-filter": "*",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -425,29 +457,32 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/php-sanitize/issues",
-                "source": "https://github.com/bayfrontmedia/php-sanitize/tree/v2.1.2"
+                "source": "https://github.com/bayfrontmedia/php-sanitize/tree/v2.2.0"
             },
-            "time": "2025-06-17T12:42:57+00:00",
-            "published-time": "2025-06-17T12:43:31+00:00"
+            "time": "2026-12-08T21:47:15+00:00",
+            "published-time": "2026-12-08T21:48:07+00:00"
         },
         {
             "name": "bayfrontmedia/php-string-helpers",
-            "version": "v2.3.3",
+            "version": "v2.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/php-string-helpers.git",
-                "reference": "92cfa346cb086d0f0ba656ab4ed8c133c989b23d"
+                "reference": "0add5bb58e2a99b9a9e4827bb8fbcf8c141ccdd3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/php-string-helpers/zipball/92cfa346cb086d0f0ba656ab4ed8c133c989b23d",
-                "reference": "92cfa346cb086d0f0ba656ab4ed8c133c989b23d",
+                "url": "https://api.github.com/repos/bayfrontmedia/php-string-helpers/zipball/0add5bb58e2a99b9a9e4827bb8fbcf8c141ccdd3",
+                "reference": "0add5bb58e2a99b9a9e4827bb8fbcf8c141ccdd3",
                 "shasum": ""
             },
             "require": {
-                "ext-iconv": "*",
                 "ext-mbstring": "*",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -477,28 +512,32 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/php-string-helpers/issues",
-                "source": "https://github.com/bayfrontmedia/php-string-helpers/tree/v2.3.3"
+                "source": "https://github.com/bayfrontmedia/php-string-helpers/tree/v2.4.0"
             },
-            "time": "2026-07-18T13:46:27+00:00",
-            "published-time": "2026-07-18T13:46:56+00:00"
+            "time": "2026-12-08T19:24:10+00:00",
+            "published-time": "2026-12-08T19:24:36+00:00"
         },
         {
             "name": "bayfrontmedia/php-time-helpers",
-            "version": "v2.3.0",
+            "version": "v2.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/php-time-helpers.git",
-                "reference": "6594ca405acad3135c90026900214c0cc540c41d"
+                "reference": "d3c8fa91d96097cdd3fa1fd2566081644b30ae11"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/php-time-helpers/zipball/6594ca405acad3135c90026900214c0cc540c41d",
-                "reference": "6594ca405acad3135c90026900214c0cc540c41d",
+                "url": "https://api.github.com/repos/bayfrontmedia/php-time-helpers/zipball/d3c8fa91d96097cdd3fa1fd2566081644b30ae11",
+                "reference": "d3c8fa91d96097cdd3fa1fd2566081644b30ae11",
                 "shasum": ""
             },
             "require": {
-                "bayfrontmedia/php-array-helpers": "^2.0",
+                "ext-ctype": "*",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -529,31 +568,34 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/php-time-helpers/issues",
-                "source": "https://github.com/bayfrontmedia/php-time-helpers/tree/v2.3.0"
+                "source": "https://github.com/bayfrontmedia/php-time-helpers/tree/v2.4.0"
             },
-            "time": "2025-11-06T15:57:03+00:00",
-            "published-time": "2025-11-06T15:57:37+00:00"
+            "time": "2026-12-08T21:21:40+00:00",
+            "published-time": "2026-12-08T21:22:10+00:00"
         },
         {
             "name": "bayfrontmedia/route-it",
-            "version": "v3.2.0",
+            "version": "v3.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/route-it.git",
-                "reference": "115e56707449cc4b3f360042ee3be9e43067db72"
+                "reference": "3f8e324b97e8887be70f1cab50f4480f1265e722"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/route-it/zipball/115e56707449cc4b3f360042ee3be9e43067db72",
-                "reference": "115e56707449cc4b3f360042ee3be9e43067db72",
+                "url": "https://api.github.com/repos/bayfrontmedia/route-it/zipball/3f8e324b97e8887be70f1cab50f4480f1265e722",
+                "reference": "3f8e324b97e8887be70f1cab50f4480f1265e722",
                 "shasum": ""
             },
             "require": {
-                "bayfrontmedia/php-array-helpers": "^2.0",
-                "bayfrontmedia/php-http-request": "^3.1",
-                "bayfrontmedia/php-http-response": "^2.0",
+                "bayfrontmedia/php-http-request": "^3.2",
+                "bayfrontmedia/php-http-response": "^2.1",
                 "ext-ctype": "*",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -584,29 +626,34 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/route-it/issues",
-                "source": "https://github.com/bayfrontmedia/route-it/tree/v3.2.0"
+                "source": "https://github.com/bayfrontmedia/route-it/tree/v3.3.0"
             },
-            "time": "2026-11-30T17:53:26+00:00",
-            "published-time": "2026-11-30T17:53:59+00:00"
+            "time": "2026-12-08T14:08:40+00:00",
+            "published-time": "2026-12-08T14:09:14+00:00"
         },
         {
             "name": "bayfrontmedia/simple-pdo",
-            "version": "v5.4.5",
+            "version": "v5.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/simple-pdo.git",
-                "reference": "4eb7f5c295ca9a990bf0834e87d5a8689e8a09e8"
+                "reference": "25fd4427d2b3bb67b314a9d5453dcecbe6c2841d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/simple-pdo/zipball/4eb7f5c295ca9a990bf0834e87d5a8689e8a09e8",
-                "reference": "4eb7f5c295ca9a990bf0834e87d5a8689e8a09e8",
+                "url": "https://api.github.com/repos/bayfrontmedia/simple-pdo/zipball/25fd4427d2b3bb67b314a9d5453dcecbe6c2841d",
+                "reference": "25fd4427d2b3bb67b314a9d5453dcecbe6c2841d",
                 "shasum": ""
             },
             "require": {
                 "bayfrontmedia/php-array-helpers": "^2.0",
                 "ext-pdo": "*",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "ext-pdo_sqlite": "*",
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6 || ^10.5 || ^11.5 || ^12.5"
             },
             "type": "library",
             "autoload": {
@@ -636,31 +683,34 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/simple-pdo/issues",
-                "source": "https://github.com/bayfrontmedia/simple-pdo/tree/v5.4.5"
+                "source": "https://github.com/bayfrontmedia/simple-pdo/tree/v5.5.0"
             },
-            "time": "2026-07-17T19:30:39+00:00",
-            "published-time": "2026-07-17T19:32:25+00:00"
+            "time": "2026-12-08T01:35:25+00:00",
+            "published-time": "2026-12-08T01:36:10+00:00"
         },
         {
             "name": "bayfrontmedia/veil",
-            "version": "v2.2.0",
+            "version": "v2.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bayfrontmedia/veil.git",
-                "reference": "1180057d983ba10a28f43cc1c45d3c60d4708c9a"
+                "reference": "b20c2b990bdad3e7cf8b3374bc044179964a8d1c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bayfrontmedia/veil/zipball/1180057d983ba10a28f43cc1c45d3c60d4708c9a",
-                "reference": "1180057d983ba10a28f43cc1c45d3c60d4708c9a",
+                "url": "https://api.github.com/repos/bayfrontmedia/veil/zipball/b20c2b990bdad3e7cf8b3374bc044179964a8d1c",
+                "reference": "b20c2b990bdad3e7cf8b3374bc044179964a8d1c",
                 "shasum": ""
             },
             "require": {
-                "bayfrontmedia/php-array-helpers": "^2.0",
                 "bayfrontmedia/php-sanitize": "^2.1",
                 "erusev/parsedown": "^1.7.4",
                 "pfaciana/tiny-html-minifier": "*",
                 "php": "^8.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^9.6"
             },
             "type": "library",
             "autoload": {
@@ -692,10 +742,10 @@
             ],
             "support": {
                 "issues": "https://github.com/bayfrontmedia/veil/issues",
-                "source": "https://github.com/bayfrontmedia/veil/tree/v2.2.0"
+                "source": "https://github.com/bayfrontmedia/veil/tree/v2.3.0"
             },
-            "time": "2026-01-18T09:02:24+00:00",
-            "published-time": "2026-01-18T09:03:02+00:00"
+            "time": "2026-12-07T23:37:20+00:00",
+            "published-time": "2026-12-07T23:38:00+00:00"
         },
         {
             "name": "dragonmantank/cron-expression",
@@ -1438,16 +1488,16 @@
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
-            "version": "v1.43.3",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-intl-grapheme.git",
-                "reference": "5a8f33c87aeecffce24e721b5064fab05f4becf8"
+                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/5a8f33c87aeecffce24e721b5064fab05f4becf8",
-                "reference": "5a8f33c87aeecffce24e721b5064fab05f4becf8",
+                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
+                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
                 "shasum": ""
             },
             "require": {
@@ -1496,7 +1546,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -1516,8 +1566,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-15T09:18:53+00:00",
-            "published-time": "2026-10-28T10:07:44+00:00"
+            "time": "2026-12-05T12:29:26+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00"
         },
         {
             "name": "symfony/polyfill-intl-normalizer",
@@ -1607,16 +1657,16 @@
         },
         {
             "name": "symfony/polyfill-mbstring",
-            "version": "v1.43.3",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-mbstring.git",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -1668,7 +1718,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -1688,8 +1738,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-28T09:35:49+00:00",
-            "published-time": "2026-10-28T10:07:45+00:00"
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -2048,7 +2098,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.0",
+        "php": "^8.2",
         "ext-json": "*"
     },
     "platform-dev": {},
