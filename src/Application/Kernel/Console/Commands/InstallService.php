@@ -109,7 +109,7 @@ class InstallService extends Command
 
                 $env_db_contents = file_get_contents(Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/db/.env.example');
 
-                if (!file_put_contents(App::basePath('/.env'), $env_db_contents, FILE_APPEND)) {
+                if (!is_string($env_db_contents) || file_put_contents(App::basePath('/.env'), $env_db_contents, FILE_APPEND) === false) {
 
                     ConsoleUtilities::msgEnvFailedToWrite($name, $output);
 
@@ -186,7 +186,7 @@ class InstallService extends Command
 
                 $env_router_contents = file_get_contents(Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/router/.env.example');
 
-                if (!file_put_contents(App::basePath('/.env'), $env_router_contents, FILE_APPEND)) {
+                if (!is_string($env_router_contents) || file_put_contents(App::basePath('/.env'), $env_router_contents, FILE_APPEND) === false) {
 
                     ConsoleUtilities::msgEnvFailedToWrite($name, $output);
 

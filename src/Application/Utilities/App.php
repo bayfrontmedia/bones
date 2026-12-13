@@ -10,9 +10,11 @@ use Bayfront\Bones\Exceptions\UndefinedConstantException;
 use Bayfront\Container\Container;
 use Bayfront\Container\ContainerException;
 use Bayfront\Container\NotFoundException;
+use Bayfront\Encryptor\Encryptor;
 use Bayfront\HttpResponse\InvalidStatusCodeException;
 use Bayfront\HttpResponse\Response;
 use Exception;
+use Throwable;
 
 class App
 {
@@ -45,7 +47,7 @@ class App
 
     public static function isDebug(): bool
     {
-        return filter_var(self::getConfig('app.debug', true), FILTER_VALIDATE_BOOLEAN);
+        return filter_var(self::getConfig('app.debug', false), FILTER_VALIDATE_BOOLEAN);
     }
 
     /**
@@ -116,6 +118,56 @@ class App
 
     protected static bool $config_cached = false; // Are config values from cache?
     protected static array $config = []; // Config values
+    protected static bool $config_cache_checked = false; // Has an attempt been made to read the config cache?
+
+    /**
+     * Read and decrypt the config cache.
+     *
+     * Returns NULL if the cache does not exist or is unable to be read.
+     * If the encryptor is not yet available, the cache will be checked again
+     * on a later call.
+     *
+     * @return array|null
+     */
+
+    protected static function readConfigCache(): ?array
+    {
+
+        $file = self::storagePath('/bones/cache/config');
+
+        if ($file === '') { // Storage path not yet defined- check again later
+            return null;
+        }
+
+        if (!is_file($file)) {
+            self::$config_cache_checked = true;
+            return null;
+        }
+
+        try {
+
+            if (!self::has(Encryptor::class)) {
+                return null; // Encryptor not yet available- check again later
+            }
+
+            self::$config_cache_checked = true;
+
+            $contents = @file_get_contents($file);
+
+            if (!is_string($contents)) {
+                return null;
+            }
+
+            $decoded = json_decode(self::get(Encryptor::class)->decryptString($contents), true);
+
+            return is_array($decoded) ? $decoded : null;
+
+        } catch (Throwable) { // Fall back to config files
+            self::$config_cache_checked = true;
+            return null;
+        }
+
+    }
 
     /**
      * Returns value from a configuration array key using dot notation,
@@ -133,22 +185,13 @@ class App
     {
 
         if (self::$config_cached === false
-            && empty(self::$config)
-            && is_file(self::storagePath('/bones/cache/config'))) { // Check for cache
+            && self::$config_cache_checked === false) { // Check for cache
 
-            try {
+            $decoded = self::readConfigCache();
 
-                $encryptor = self::get('Bayfront\Encryptor\Encryptor');
-
+            if ($decoded !== null) {
                 self::$config_cached = true;
-                $decoded = json_decode($encryptor->decryptString(file_get_contents(self::storagePath('/bones/cache/config'))), true);
-                self::$config = is_array($decoded) ? $decoded : [];
-
-            } catch (Exception) { // Fail silently
-
-                self::$config_cached = true;
-                self::$config = [];
-
+                self::$config = $decoded;
             }
 
         }
@@ -157,7 +200,10 @@ class App
             return Arr::get(self::$config, $key, $default);
         }
 
-        // Config not cached...
+        /*
+         * Config not cached, or the cache is unable to be read
+         * (e.g. invalid key or corrupt file): load from config files.
+         */
 
         if (!Arr::has(self::$config, $key)) { // If value does not exist on config array
 
@@ -477,7 +523,7 @@ class App
         /** @var Response $response */
 
         try {
-            $response = self::getContainer()->get('Bayfront\HttpResponse\Response');
+            $response = self::getContainer()->get(Response::class);
             $response->setStatusCode($status_code)->setHeaders($headers);
         } catch (NotFoundException|InvalidStatusCodeException) {
             throw new InvalidArgumentException('Unable to abort: invalid status code or response not found');
@@ -498,7 +544,7 @@ class App
      */
     public static function isDown(): bool
     {
-        return file_exists(App::storagePath('/bones/down.json'));
+        return is_file(self::storagePath('/bones/down.json'));
     }
 
 }

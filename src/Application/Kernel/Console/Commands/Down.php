@@ -2,6 +2,7 @@
 
 namespace Bayfront\Bones\Application\Kernel\Console\Commands;
 
+use Bayfront\Bones\Application\Kernel\Console\ConsoleUtilities;
 use Bayfront\Bones\Application\Services\Events\EventService;
 use Bayfront\Bones\Application\Utilities\App;
 use Exception;
@@ -51,14 +52,10 @@ class Down extends Command
 
         if ($allow) {
 
-            $allow = explode(',', $allow);
-
             // Sanitize
-            foreach ($allow as $k => $v) {
-                $allow[$k] = trim($v);
-            }
-
-            $json['allow'] = $allow;
+            $json['allow'] = array_values(array_filter(array_map('trim', explode(',', $allow)), function (string $ip): bool {
+                return $ip !== '';
+            }));
 
         }
 
@@ -70,15 +67,9 @@ class Down extends Command
 
         $dest = App::storagePath('/bones/down.json');
 
-        $dir = dirname($dest);
+        $encoded = json_encode($json);
 
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
-
-        $success = file_put_contents($dest, json_encode($json));
-
-        if (!$success) {
+        if ($encoded === false || !ConsoleUtilities::writeFileAtomic($dest, $encoded)) {
             $output->writeln('<error>Failed to enter maintenance mode: Unable to create file (' . $dest . ') </error>');
             return Command::FAILURE;
         }

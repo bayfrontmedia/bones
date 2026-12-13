@@ -2,11 +2,11 @@
 
 namespace Bayfront\Bones\Application\Kernel\Console\Commands;
 
+use Bayfront\Bones\Application\Kernel\ClassDiscovery;
+use Bayfront\Bones\Application\Kernel\Console\ConsoleUtilities;
 use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Encryptor\Encryptor;
 use Exception;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -66,46 +66,12 @@ class CacheSave extends Command
 
             $output->writeln('<info>Caching console commands...</info>');
 
-            $dir = App::basePath('/app/Console/Commands');
-
-            $classes = [];
-
-            $cache_dest = App::storagePath('/bones/cache/commands.json');
-
-            if (is_dir($dir)) {
-
-                $list = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir));
-
-                foreach ($list as $item) {
-
-                    if ($item->isFile() && $item->getExtension() == 'php') {
-
-                        $namespace = ltrim(str_replace(DIRECTORY_SEPARATOR, '\\', substr($item->getPathname(), strlen($dir), -4)), '\\');
-
-                        $classes[] = App::getConfig('app.namespace', '') . 'Console\Commands\\' . $namespace;
-
-                    }
-
-                }
-
-                $cache_dir = dirname($cache_dest);
-
-                if (!is_dir($cache_dir)) {
-                    mkdir($cache_dir, 0755, true);
-                }
-
-                $success = file_put_contents($cache_dest, json_encode($classes));
-
-                if (!$success) {
-                    $output->writeln('<error>Failed to cache console commands: Unable to create file (' . $cache_dest . ') </error>');
-                    return Command::FAILURE;
-                }
-
-            } else if (is_file($cache_dest)) {
-                unlink($cache_dest);
+            if (!$this->saveClasses(ClassDiscovery::TYPE_COMMANDS, $count)) {
+                $output->writeln('<error>Failed to cache console commands: Unable to create file (' . ClassDiscovery::getCacheFile(ClassDiscovery::TYPE_COMMANDS) . ') </error>');
+                return Command::FAILURE;
             }
 
-            $output->writeln('<info>' . count($classes) . ' console commands cached successfully!</info>');
+            $output->writeln('<info>' . $count . ' console commands cached successfully!</info>');
 
         }
 
@@ -123,33 +89,24 @@ class CacheSave extends Command
 
             if (is_dir($dir)) {
 
-                $list = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir));
+                /*
+                 * Only top-level files are cached, as only these
+                 * can be read using App::getConfig().
+                 */
 
-                foreach ($list as $item) {
+                foreach (glob(rtrim($dir, '/') . '/*.php') ?: [] as $file) {
 
-                    if ($item->isFile() && $item->getExtension() == 'php') {
+                    $contents = require($file);
 
-                        $filename = str_replace('.php', '', basename($item->getPathName()));
-
-                        $contents = require($item->getPathName());
-
-                        if (is_array($contents)) { // Valid format
-                            $config[$filename] = $contents;
-                        }
-
+                    if (is_array($contents)) { // Valid format
+                        $config[basename($file, '.php')] = $contents;
                     }
 
                 }
 
-                $cache_dir = dirname($cache_dest);
+                $json = json_encode($config);
 
-                if (!is_dir($cache_dir)) {
-                    mkdir($cache_dir, 0755, true);
-                }
-
-                $success = file_put_contents($cache_dest, $this->encryptor->encryptString(json_encode($config)));
-
-                if (!$success) {
+                if ($json === false || !ConsoleUtilities::writeFileAtomic($cache_dest, $this->encryptor->encryptString($json))) {
                     $output->writeln('<error>Failed to cache config files: Unable to create file (' . $cache_dest . ') </error>');
                     return Command::FAILURE;
                 }
@@ -168,46 +125,12 @@ class CacheSave extends Command
 
             $output->writeln('<info>Caching events...</info>');
 
-            $dir = App::basePath('/app/Events');
-
-            $classes = [];
-
-            $cache_dest = App::storagePath('/bones/cache/events.json');
-
-            if (is_dir($dir)) {
-
-                $list = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir));
-
-                foreach ($list as $item) {
-
-                    if ($item->isFile() && $item->getExtension() == 'php') {
-
-                        $namespace = ltrim(str_replace(DIRECTORY_SEPARATOR, '\\', substr($item->getPathname(), strlen($dir), -4)), '\\');
-
-                        $classes[] = App::getConfig('app.namespace', '') . 'Events\\' . $namespace;
-
-                    }
-
-                }
-
-                $cache_dir = dirname($cache_dest);
-
-                if (!is_dir($cache_dir)) {
-                    mkdir($cache_dir, 0755, true);
-                }
-
-                $success = file_put_contents($cache_dest, json_encode($classes));
-
-                if (!$success) {
-                    $output->writeln('<error>Failed to cache events: Unable to create file (' . $cache_dest . ') </error>');
-                    return Command::FAILURE;
-                }
-
-            } else if (is_file($cache_dest)) {
-                unlink($cache_dest);
+            if (!$this->saveClasses(ClassDiscovery::TYPE_EVENTS, $count)) {
+                $output->writeln('<error>Failed to cache events: Unable to create file (' . ClassDiscovery::getCacheFile(ClassDiscovery::TYPE_EVENTS) . ') </error>');
+                return Command::FAILURE;
             }
 
-            $output->writeln('<info>' . count($classes) . ' events cached successfully!</info>');
+            $output->writeln('<info>' . $count . ' events cached successfully!</info>');
 
         }
 
@@ -217,46 +140,12 @@ class CacheSave extends Command
 
             $output->writeln('<info>Caching filters...</info>');
 
-            $dir = App::basePath('/app/Filters');
-
-            $classes = [];
-
-            $cache_dest = App::storagePath('/bones/cache/filters.json');
-
-            if (is_dir($dir)) {
-
-                $list = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir));
-
-                foreach ($list as $item) {
-
-                    if ($item->isFile() && $item->getExtension() == 'php') {
-
-                        $namespace = ltrim(str_replace(DIRECTORY_SEPARATOR, '\\', substr($item->getPathname(), strlen($dir), -4)), '\\');
-
-                        $classes[] = App::getConfig('app.namespace', '') . 'Filters\\' . $namespace;
-
-                    }
-
-                }
-
-                $cache_dir = dirname($cache_dest);
-
-                if (!is_dir($cache_dir)) {
-                    mkdir($cache_dir, 0755, true);
-                }
-
-                $success = file_put_contents($cache_dest, json_encode($classes));
-
-                if (!$success) {
-                    $output->writeln('<error>Failed to cache filters: Unable to create file (' . $cache_dest . ') </error>');
-                    return Command::FAILURE;
-                }
-
-            } else if (is_file($cache_dest)) {
-                unlink($cache_dest);
+            if (!$this->saveClasses(ClassDiscovery::TYPE_FILTERS, $count)) {
+                $output->writeln('<error>Failed to cache filters: Unable to create file (' . ClassDiscovery::getCacheFile(ClassDiscovery::TYPE_FILTERS) . ') </error>');
+                return Command::FAILURE;
             }
 
-            $output->writeln('<info>' . count($classes) . ' filters cached successfully!</info>');
+            $output->writeln('<info>' . $count . ' filters cached successfully!</info>');
 
         }
 
@@ -264,5 +153,44 @@ class CacheSave extends Command
 
     }
 
+    /**
+     * Discover and cache classes of a given type.
+     * If the directory for the type does not exist, the cache is removed.
+     *
+     * @param string $type
+     * @param int|null $count (Number of classes cached)
+     * @return bool
+     */
+
+    protected function saveClasses(string $type, ?int &$count = 0): bool
+    {
+
+        $count = 0;
+
+        $cache_dest = ClassDiscovery::getCacheFile($type);
+
+        if (!is_dir(ClassDiscovery::getDirectory($type))) {
+
+            if (is_file($cache_dest)) {
+                unlink($cache_dest);
+            }
+
+            return true;
+
+        }
+
+        $classes = ClassDiscovery::scan($type);
+
+        $json = json_encode($classes);
+
+        if ($json === false || !ConsoleUtilities::writeFileAtomic($cache_dest, $json)) {
+            return false;
+        }
+
+        $count = count($classes);
+
+        return true;
+
+    }
 
 }

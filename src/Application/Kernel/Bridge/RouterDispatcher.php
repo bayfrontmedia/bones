@@ -13,6 +13,8 @@ use Bayfront\Container\NotFoundException;
 use Bayfront\HttpResponse\InvalidStatusCodeException;
 use Bayfront\HttpResponse\Response;
 use Bayfront\RouteIt\DispatchException;
+use ReflectionException;
+use ReflectionMethod;
 
 /**
  * Used to dispatch a Route-It route using the service container.
@@ -48,6 +50,30 @@ class RouterDispatcher
     }
 
     /**
+     * Does class exist with a public method (or __call) which can be dispatched to?
+     *
+     * @param string $class_name
+     * @param string $method
+     * @return bool
+     * @throws ReflectionException
+     */
+
+    protected function isDispatchableMethod(string $class_name, string $method): bool
+    {
+
+        if (!class_exists($class_name)) {
+            return false;
+        }
+
+        if (method_exists($class_name, $method)) {
+            return (new ReflectionMethod($class_name, $method))->isPublic();
+        }
+
+        return method_exists($class_name, '__call');
+
+    }
+
+    /**
      * Dispatch route.
      *
      * @return mixed
@@ -56,6 +82,7 @@ class RouterDispatcher
      * @throws ContainerException
      * @throws ServiceException
      * @throws NotFoundException
+     * @throws ReflectionException
      */
 
     public function dispatchRoute(): mixed
@@ -143,18 +170,24 @@ class RouterDispatcher
 
             if (isset($loc[1])) { // Dispatch to Class:method
 
-                if (App::getConfig('router.class_namespace') == ''
-                    || str_starts_with($loc[0], App::getConfig('router.class_namespace'))) {
+                $class_namespace = rtrim((string)App::getConfig('router.class_namespace', ''), '\\');
+
+                if ($class_namespace == ''
+                    || str_starts_with(ltrim($loc[0], '\\'), $class_namespace . '\\')) {
 
                     $class_name = $loc[0];
 
                 } else {
 
-                    $class_name = App::getConfig('router.class_namespace') . '\\' . $loc[0];
+                    $class_name = $class_namespace . '\\' . $loc[0];
 
                 }
 
                 $method = $loc[1];
+
+                if (!$this->isDispatchableMethod($class_name, $method)) {
+                    throw new ServiceException('Router unable to dispatch: class method does not exist or is not public (' . $class_name . ':' . $method . ')');
+                }
 
                 $controller = $this->container->make($class_name);
 

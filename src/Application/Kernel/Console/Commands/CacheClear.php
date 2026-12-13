@@ -53,48 +53,26 @@ class CacheClear extends Command
 
         }
 
-        // ------------------------- Commands -------------------------
+        $caches = [
+            'commands' => ['file' => App::storagePath('/bones/cache/commands.json'), 'label' => 'console commands'],
+            'config' => ['file' => App::storagePath('/bones/cache/config'), 'label' => 'config files'],
+            'events' => ['file' => App::storagePath('/bones/cache/events.json'), 'label' => 'events'],
+            'filters' => ['file' => App::storagePath('/bones/cache/filters.json'), 'label' => 'filters']
+        ];
 
-        if ($clear_all || $input->getOption('commands')) {
+        foreach ($caches as $option => $cache) {
 
-            if (is_file(App::storagePath('/bones/cache/commands.json'))) {
-                unlink(App::storagePath('/bones/cache/commands.json'));
+            if ($clear_all || $input->getOption($option)) {
+
+                if (is_file($cache['file']) && !unlink($cache['file'])) {
+                    $output->writeln('<error>Failed to clear ' . $cache['label'] . ' cache: Unable to remove file (' . $cache['file'] . ')</error>');
+                    return Command::FAILURE;
+                }
+
+                $output->writeln('<info>Successfully cleared ' . $cache['label'] . ' cache!</info>');
+
             }
 
-            $output->writeln('<info>Successfully cleared console commands cache!</info>');
-        }
-
-        // ------------------------- Config -------------------------
-
-        if ($clear_all || $input->getOption('config')) {
-
-            if (is_file(App::storagePath('/bones/cache/config'))) {
-                unlink(App::storagePath('/bones/cache/config'));
-            }
-
-            $output->writeln('<info>Successfully cleared config files cache!</info>');
-        }
-
-        // ------------------------- Events -------------------------
-
-        if ($clear_all || $input->getOption('events')) {
-
-            if (is_file(App::storagePath('/bones/cache/events.json'))) {
-                unlink(App::storagePath('/bones/cache/events.json'));
-            }
-
-            $output->writeln('<info>Successfully cleared events cache!</info>');
-        }
-
-        // ------------------------- Filters -------------------------
-
-        if ($clear_all || $input->getOption('filters')) {
-
-            if (is_file(App::storagePath('/bones/cache/filters.json'))) {
-                unlink(App::storagePath('/bones/cache/filters.json'));
-            }
-
-            $output->writeln('<info>Successfully cleared filters cache!</info>');
         }
 
         return Command::SUCCESS;

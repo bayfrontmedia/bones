@@ -57,6 +57,11 @@ class MigrateUp extends Command
 
         $migrations_table = App::getConfig('app.migrations_table', 'migrations');
 
+        if (!is_string($migrations_table) || preg_match('/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$/', $migrations_table) !== 1) {
+            $output->writeln('<error>Invalid migrations table name: Only letters, numbers, underscores and an optional schema prefix are allowed</error>');
+            return Command::FAILURE;
+        }
+
         $migrations = $this->filters->doFilter('bones.migrations', []);
 
         if (empty($migrations)) {

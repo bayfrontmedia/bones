@@ -51,14 +51,73 @@ class ConsoleUtilities
     public static function replaceFileContents(string $src, array $replacements): void
     {
 
+        if (!is_file($src) || !is_readable($src)) {
+            throw new ConsoleException('Unable to read file (' . basename($src) . ')');
+        }
+
         $contents = file_get_contents($src);
+
+        if ($contents === false) {
+            throw new ConsoleException('Unable to read file (' . basename($src) . ')');
+        }
 
         $contents = str_replace(array_keys($replacements), array_values($replacements), $contents);
 
-        if (!file_put_contents($src, $contents)) {
+        if (file_put_contents($src, $contents) === false) {
             throw new ConsoleException('Unable to write to file (' . basename($src) . ')');
         }
 
+    }
+
+    /**
+     * Atomically write contents to a file, creating its directory if needed.
+     *
+     * Contents are written to a temporary file which is then renamed,
+     * so concurrent readers never see a partially written file.
+     *
+     * @param string $file
+     * @param string $contents
+     * @return bool
+     */
+
+    public static function writeFileAtomic(string $file, string $contents): bool
+    {
+
+        $dir = dirname($file);
+
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+            return false;
+        }
+
+        try {
+            $tmp = $dir . '/.' . basename($file) . '.' . bin2hex(random_bytes(6)) . '.tmp';
+        } catch (\Exception) {
+            $tmp = $dir . '/.' . basename($file) . '.' . uniqid('', true) . '.tmp';
+        }
+
+        if (@file_put_contents($tmp, $contents) === false) {
+            return false;
+        }
+
+        if (!@rename($tmp, $file)) {
+            @unlink($tmp);
+            return false;
+        }
+
+        return true;
+
+    }
+
+    /**
+     * Is name a valid PHP class name (without namespace)?
+     *
+     * @param string $name
+     * @return bool
+     */
+
+    public static function isValidClassName(string $name): bool
+    {
+        return preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) === 1;
     }
 
     /*

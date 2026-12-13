@@ -42,6 +42,11 @@ class MakeFilter extends Command
 
         $name = ucfirst($input->getArgument('name'));
 
+        if (!ConsoleUtilities::isValidClassName($name)) {
+            $output->writeln('<error>Invalid name (' . $name . '): Must be a valid PHP class name</error>');
+            return Command::FAILURE;
+        }
+
         $util_name = 'Filter (' . $name . ')';
 
         ConsoleUtilities::msgInstalling($util_name, $output);

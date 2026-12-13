@@ -28,6 +28,17 @@ abstract class ExceptionHandler
 
         $message = $e->getMessage();
 
+        /*
+         * Optionally hide messages of server errors (5xx) outside debug mode,
+         * as they may contain sensitive information.
+         */
+
+        if (!App::isDebug()
+            && App::getConfig('app.hide_exception_messages', false) === true
+            && $response->getStatusCode()['code'] >= 500) {
+            $message = $response->getStatusCode()['phrase'];
+        }
+
         $data = [
             'success' => false,
             'error' => [
@@ -41,7 +52,7 @@ abstract class ExceptionHandler
             ]
         ];
 
-        if (App::getConfig('app.debug')) {
+        if (App::isDebug()) {
 
             $data['meta']['exception'] = [
                 'file' => $e->getFile(),
@@ -59,7 +70,7 @@ abstract class ExceptionHandler
                     'file' => $previous->getFile(),
                     'line' => $previous->getLine(),
                     'trace_as_string' => $previous->getTraceAsString(),
-                    'trace' => $e->getTrace()
+                    'trace' => $previous->getTrace()
                 ];
 
             }
@@ -88,17 +99,21 @@ abstract class ExceptionHandler
     protected function bodyAsText($data): string
     {
 
-        $body = '<h1>&#x1F6A7; Error: ' . Arr::get($data, 'error.message') . '</h1><ul>';
+        $e = function (mixed $value): string {
+            return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        };
 
-        $body .= '<li><strong>Status:</strong> ' . Arr::get($data, 'error.status') . '</li>';
+        $body = '<h1>&#x1F6A7; Error: ' . $e(Arr::get($data, 'error.message')) . '</h1><ul>';
 
-        $body .= '<li><strong>Phrase:</strong> ' . Arr::get($data, 'error.error') . '</li>';
+        $body .= '<li><strong>Status:</strong> ' . $e(Arr::get($data, 'error.status')) . '</li>';
 
-        $body .= '<li><strong>Message:</strong> ' . Arr::get($data, 'error.message') . '</li>';
+        $body .= '<li><strong>Phrase:</strong> ' . $e(Arr::get($data, 'error.error')) . '</li>';
 
-        $body .= '<li><strong>Code:</strong> ' . Arr::get($data, 'error.code') . '</li>';
+        $body .= '<li><strong>Message:</strong> ' . $e(Arr::get($data, 'error.message')) . '</li>';
 
-        $body .= '<li><strong>Timestamp:</strong> ' . Arr::get($data, 'error.timestamp') . '</li>';
+        $body .= '<li><strong>Code:</strong> ' . $e(Arr::get($data, 'error.code')) . '</li>';
+
+        $body .= '<li><strong>Timestamp:</strong> ' . $e(Arr::get($data, 'error.timestamp')) . '</li>';
 
         $body .= '</ul>';
 
@@ -146,7 +161,7 @@ abstract class ExceptionHandler
 
         } else { // Send response as text
 
-            if (App::getConfig('app.debug') === true) {
+            if (App::isDebug()) {
 
                 $run = new Run;
 
@@ -168,7 +183,7 @@ abstract class ExceptionHandler
 
                 // Attempt to route to controller
 
-                $class_name = rtrim(App::getConfig('app.namespace'), '\\') . '\Controllers\Errors';
+                $class_name = rtrim((string)App::getConfig('app.namespace', 'App\\'), '\\') . '\Controllers\Errors';
 
                 if (App::getConfig('router.class_namespace')) { // Router is installed - use its namespace
 

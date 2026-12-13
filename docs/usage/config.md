@@ -36,6 +36,8 @@ A key can be created using the [createKey](../utilities/app.md#createkey) app ut
 Value must be a `boolean`. When set to `true`, errors and exceptions thrown by Bones will return 
 additional potentially sensitive data to assist in tracing its cause.
 
+When `false`, PHP's `display_errors` setting is disabled so errors are never output to the client.
+
 ## environment
 
 This setting exists to help differentiate between different environments, such as development, staging or production.
@@ -53,3 +55,43 @@ For continuity purposes, the [app utility](../utilities/app.md) contains constan
 ## timezone
 
 A valid [timezone](https://www.php.net/manual/en/timezones.php) should be defined.
+## Optional config values
+
+The following optional values may also be defined in the app config file:
+
+```php
+return [
+    // ...
+    'migrations_table' => 'migrations', // Name of the database migrations table
+    'trust_proxy_headers' => false, // Use proxy headers (e.g. X-Forwarded-For) to determine the client IP in maintenance mode
+    'hide_exception_messages' => false, // Hide messages of 5xx exceptions when not in debug mode
+    'throw_deprecations' => true, // Convert PHP deprecation notices into exceptions
+];
+```
+
+### migrations_table
+
+Name of the table used for [database migrations](../services/db.md). 
+May only contain letters, numbers and underscores, with an optional schema prefix (e.g. `schema.migrations`).
+Default: `migrations`.
+
+### trust_proxy_headers
+
+When Bones is in [maintenance mode](console.md), only IP addresses in the allow list can access the app.
+By default, the IP address of the direct connection (`REMOTE_ADDR`) is used, since proxy headers such as
+`X-Forwarded-For` can be set by any client.
+
+If your app is behind a trusted reverse proxy or load balancer which overwrites these headers,
+set this value to `true` to determine the client IP from the proxy headers. Default: `false`.
+
+### hide_exception_messages
+
+When `true` and not in debug mode, the message of exceptions with a 5xx status code is replaced with
+the HTTP status phrase (e.g. "Internal Server Error") in the exception response.
+This prevents potentially sensitive information (such as database errors) from being returned to the client. Default: `false`.
+
+### throw_deprecations
+
+By default, all reported PHP errors (including deprecation notices) are converted into exceptions.
+When `false`, deprecation notices are instead passed to the standard PHP error handler (e.g. logged),
+allowing the app to continue running. Default: `true`.
