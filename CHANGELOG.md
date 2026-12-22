@@ -43,6 +43,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed router fallbacks responding with a `200` status instead of `404`. 
 Fallbacks used as a catch-all page (e.g. a single-page app) must now set their own status
 - Fixed `bones.end` event not executing on redirects
+- Fixed `bones.end` event not executing when the exception handler exits (e.g. exceptions in debug mode, and PHP `Error` types thrown in console commands)
+- Fixed `bones.exception` event executing after `bones.end` when an exception is thrown during or after `bones.end`. 
+These exceptions are still passed to the exception handler
+- Fixed `bones.exception` event not executing for exceptions thrown by console commands
+- Fixed console commands always returning an exit code of `0`, even when failed. 
+Scripts which run `php bones` commands (e.g. cron, CI or deployments) will now detect failed commands, 
+including `schedule:run` while in maintenance mode
 - Fixed `bones.end` event executing twice when one of its subscriptions throws an exception
 - Fixed failed file writes being undetected, and empty writes being treated as failures, in console commands
 - Fixed `install:key` throwing an uncaught error when `.env` does not exist

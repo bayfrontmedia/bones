@@ -13,6 +13,9 @@ php bones
 The [app.cli](../services/events.md) event is executed when the app interface is `CLI`.
 The Symfony Console application is passed as a parameter to this event.
 
+When a command fails, its exit code is returned to the calling process (e.g. cron or a deployment script).
+If it throws an exception, the [bones.exception](../services/events.md) event is also executed.
+
 Command line functionality includes:
 
 ```shell

@@ -32,6 +32,7 @@ use Bayfront\Bones\Application\Kernel\Console\Commands\RouteList;
 use Bayfront\Bones\Application\Kernel\Console\Commands\ScheduleList;
 use Bayfront\Bones\Application\Kernel\Console\Commands\ScheduleRun;
 use Bayfront\Bones\Application\Kernel\Console\Commands\Up;
+use Bayfront\Bones\Application\Kernel\Console\ConsoleApplication;
 use Bayfront\Bones\Application\Services\Events\EventService;
 use Bayfront\Bones\Application\Services\Filters\FilterService;
 use Bayfront\Bones\Application\Utilities\App;
@@ -209,9 +210,9 @@ class Bones
         self::$container->set(FilterService::class, $filters);
         self::$container->setAlias('filters', FilterService::class);
 
-        // ------------------------- Redirect shutdown -------------------------
+        // ------------------------- End event on shutdown -------------------------
 
-        $this->registerRedirectShutdown($events, $response);
+        $this->registerEndShutdown($events, $response);
 
         // ------------------------- Optional services -------------------------
 
@@ -245,7 +246,20 @@ class Bones
 
         $this->doEndEvent($events, $response);
 
+        // Report failed console commands to the calling process (e.g. cron, CI)
+
+        if ($this->exit_code !== 0) {
+            exit($this->exit_code);
+        }
+
     }
+
+    /**
+     * Exit code of the console command.
+     *
+     * @var int
+     */
+    protected int $exit_code = 0;
 
     /**
      * Has the bones.end event been executed?
@@ -253,6 +267,13 @@ class Bones
      * @var bool
      */
     protected bool $has_ended = false;
+
+    /**
+     * Has an uncaught exception been passed to the exception handler?
+     *
+     * @var bool
+     */
+    protected bool $has_exception = false;
 
     /**
      * Execute the bones.end event, once per request.
@@ -275,23 +296,26 @@ class Bones
     }
 
     /**
-     * Ensure the bones.end event is executed on redirects.
+     * Ensure the bones.end event is executed on redirects and after exceptions.
      *
      * Redirecting using the response (from the router, a controller, etc.) exits
      * once sent, so the end of the start method is never reached.
+     *
+     * Exception handlers may also exit once they have responded (e.g. Whoops),
+     * so the end of the exception handler is never reached.
      *
      * @param EventService $events
      * @param Response $response
      * @return void
      */
-    protected function registerRedirectShutdown(EventService $events, Response $response): void
+    protected function registerEndShutdown(EventService $events, Response $response): void
     {
 
         register_shutdown_function(function () use ($events, $response) {
 
             $status = $response->getStatusCode()['code'];
 
-            if ($status >= 300 && $status < 400) {
+            if ($this->has_exception || ($status >= 300 && $status < 400)) {
                 $this->doEndEvent($events, $response);
             }
 
@@ -502,6 +526,8 @@ class Bones
 
         set_exception_handler(function (Throwable $e) {
 
+            $this->has_exception = true;
+
             if (self::$container->has(Response::class)) {
 
                 /** @var Response $response */
@@ -529,6 +555,9 @@ class Bones
              * Do bones.exception event
              *
              * Pass the exception and response as arguments to the event.
+             *
+             * The bones.end event is always last, so this is not executed for exceptions
+             * thrown during or after it. The exception handler still responds to them.
              */
 
             if (self::$container->has(EventService::class)) {
@@ -536,7 +565,9 @@ class Bones
                 /** @var EventService $events */
                 $events = self::$container->get(EventService::class);
 
-                $events->doEvent('bones.exception', $response, $e);
+                if (!$this->has_ended) {
+                    $events->doEvent('bones.exception', $response, $e);
+                }
 
             }
 
@@ -769,7 +800,19 @@ class Bones
     protected function startCli(Encryptor $encryptor, EventService $events, FilterService $filters): void
     {
 
-        $console = new Application();
+        $console = new ConsoleApplication(function (Throwable $e) use ($events) {
+
+            /** @var Response $response */
+
+            $response = self::$container->get(Response::class);
+
+            if ($response->getStatusCode()['code'] < 400) {
+                $response->setStatusCode(500); // Same default as the exception handler
+            }
+
+            $events->doEvent('bones.exception', $response, $e);
+
+        });
 
         /*
          * No need to add Application to container unless the app needs to interact with it
@@ -832,7 +875,11 @@ class Bones
 
         $events->doEvent('app.cli', $console);
 
-        $console->run();
+        $exit_code = $console->run();
+
+        // Values outside this range wrap around, so a failure could be reported as 0
+
+        $this->exit_code = ($exit_code < 0 || $exit_code > 255) ? 255 : $exit_code;
 
     }
 

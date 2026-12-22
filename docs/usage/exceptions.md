@@ -5,10 +5,20 @@ All exceptions should reside in the `/app/Exceptions` directory, and extend `Bay
 Since all Bones exceptions extend `Bayfront\Bones\Exceptions\BonesException`, you can choose to catch exceptions 
 as narrowly or broadly as you like.
 
-With Bones, all PHP errors will be thrown as an `Bayfront\Bones\Exceptions\ErrorException` exception.
+Exceptions thrown by the libraries Bones uses (e.g. the service container, database or router) are not converted,
+so they do not extend `BonesException`. To catch any exception or error, use `Throwable`.
 
-Whenever an exception is thrown, the `bones.exception` event will be executed, if able.
+With Bones, all reported PHP errors, such as warnings and notices, will be thrown as a `Bayfront\Bones\Exceptions\ErrorException` exception.
+Deprecation notices can be excluded using the `throw_deprecations` [app config value](config.md).
+PHP `Error` types, such as `TypeError`, are not converted.
+
+Whenever an exception is not caught by the app, the `bones.exception` [event](../services/events.md#events) will be executed, if able.
 The [response service](../services/response.md) and the exception are passed as parameters to the event.
+
+This event is not executed for:
+
+- Exceptions thrown during or after the `bones.end` event
+- Incorrect usage of a console command, such as an unknown command or option
 
 ## Exception handler
 
