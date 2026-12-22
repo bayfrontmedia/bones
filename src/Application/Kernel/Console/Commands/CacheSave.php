@@ -27,7 +27,6 @@ class CacheSave extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -45,7 +44,6 @@ class CacheSave extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
@@ -161,7 +159,6 @@ class CacheSave extends Command
      * @param int|null $count (Number of classes cached)
      * @return bool
      */
-
     protected function saveClasses(string $type, ?int &$count = 0): bool
     {
 

@@ -25,7 +25,6 @@ class AboutBones extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -41,7 +40,6 @@ class AboutBones extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 

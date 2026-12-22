@@ -17,7 +17,6 @@ class Constants
      * @param string $key
      * @return bool
      */
-
     public static function isDefined(string $key): bool
     {
         return isset(self::$constants[$key]);
@@ -31,7 +30,6 @@ class Constants
      * @return void
      * @throws ConstantAlreadyDefinedException
      */
-
     public static function define(string $key, mixed $value): void
     {
 
@@ -50,7 +48,6 @@ class Constants
      * @return mixed
      * @throws UndefinedConstantException
      */
-
     public static function get(string $key): mixed
     {
 
@@ -67,7 +64,6 @@ class Constants
      *
      * @return array<string, mixed>
      */
-
     public static function getAll(): array
     {
         return self::$constants;
@@ -79,7 +75,6 @@ class Constants
      * @param string $key
      * @return void
      */
-
     public static function remove(string $key): void
     {
         if (self::isDefined($key)) {

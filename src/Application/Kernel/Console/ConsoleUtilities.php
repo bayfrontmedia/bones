@@ -166,7 +166,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgEnvAdding(string $name, OutputInterface $output): void
     {
         $output->writeln('Adding ' . $name . ' to .env...');

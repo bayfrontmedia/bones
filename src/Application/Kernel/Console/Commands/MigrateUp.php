@@ -35,7 +35,6 @@ class MigrateUp extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -52,7 +51,6 @@ class MigrateUp extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
@@ -108,7 +106,6 @@ class MigrateUp extends Command
         }
 
         /** @var array<MigrationInterface> $migrations (Contains only migrations which have not yet run) */
-
         if (empty($migrations)) {
             $output->writeln('<info>No migrations to run.</info>');
             return Command::SUCCESS;

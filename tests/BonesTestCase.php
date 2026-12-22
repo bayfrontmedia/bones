@@ -168,7 +168,6 @@ abstract class BonesTestCase extends TestCase
         mkdir($dest);
 
         /** @var SplFileInfo $item */
-
         foreach (new FilesystemIterator($src, FilesystemIterator::SKIP_DOTS) as $item) {
 
             $path = $dest . '/' . $item->getFilename();
@@ -188,7 +187,6 @@ abstract class BonesTestCase extends TestCase
         );
 
         /** @var SplFileInfo $item */
-
         foreach ($list as $item) {
             $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
         }

@@ -14,7 +14,6 @@ class MakeKey extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -29,7 +28,6 @@ class MakeKey extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $output->writeln('<info>' . App::createKey() . '</info>');

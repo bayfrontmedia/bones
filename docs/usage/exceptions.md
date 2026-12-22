@@ -52,7 +52,6 @@ class Handler extends ExceptionHandler implements ExceptionHandlerInterface
     /**
      * @inheritDoc
      */
-
     public function respond(Response $response, Throwable $e): void
     {
         parent::respond($response, $e);

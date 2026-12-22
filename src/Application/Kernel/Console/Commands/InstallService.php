@@ -19,7 +19,6 @@ class InstallService extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -38,7 +37,6 @@ class InstallService extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 

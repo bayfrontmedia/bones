@@ -100,7 +100,6 @@ class ClassDiscovery
         $list = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
 
         /** @var SplFileInfo $item */
-
         foreach ($list as $item) {
 
             if ($item->isFile() && $item->getExtension() == 'php') {

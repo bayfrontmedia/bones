@@ -44,7 +44,6 @@ class ScheduleRun extends Command
      *
      * @throws FilesystemException
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 

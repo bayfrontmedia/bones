@@ -84,7 +84,6 @@ class Bones
     public const VERSION = '5.4.0';
 
     /** @var Container */
-
     public static Container $container;
 
     /**
@@ -560,7 +559,6 @@ class Bones
             if (self::$container->has(Response::class)) {
 
                 /** @var Response $response */
-
                 $response = self::$container->get(Response::class);
 
             } else {
@@ -838,7 +836,6 @@ class Bones
         $console = new ConsoleApplication(function (Throwable $e) use ($events) {
 
             /** @var Response $response */
-
             $response = self::$container->get(Response::class);
 
             if ($response->getStatusCode()['code'] < 400) {

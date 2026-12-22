@@ -19,7 +19,6 @@ class MakeException extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -35,7 +34,6 @@ class MakeException extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 

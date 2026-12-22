@@ -26,7 +26,6 @@ class EventList extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -44,7 +43,6 @@ class EventList extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
@@ -69,7 +67,6 @@ class EventList extends Command
                 && is_array($subscription)) {
 
                 /** @var array{function: mixed, priority: int} $queue */
-
                 foreach ($subscription as $queue) {
 
                     $callable = $queue['function'];

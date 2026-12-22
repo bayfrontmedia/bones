@@ -141,7 +141,6 @@ abstract class ExceptionHandler
      * @throws NotFoundException
      * @throws ContainerException
      */
-
     public function respond(Response $response, Throwable $e): void
     {
 

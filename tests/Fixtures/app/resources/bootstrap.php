@@ -5,7 +5,6 @@ use Bayfront\RouteIt\Router;
 
 /** @var Container $container */
 /** @var Router $router */
-
 $router = $container->get('router');
 
 $router->setHost('localhost')
