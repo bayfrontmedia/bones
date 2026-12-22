@@ -28,6 +28,8 @@ abstract class ExceptionHandler
 
         $message = $e->getMessage();
 
+        $status_code_arr = $response->getStatusCode();
+
         /*
          * Optionally hide messages of server errors (5xx) outside debug mode,
          * as they may contain sensitive information.
@@ -35,15 +37,15 @@ abstract class ExceptionHandler
 
         if (!App::isDebug()
             && App::getConfig('app.hide_exception_messages', false) === true
-            && $response->getStatusCode()['code'] >= 500) {
-            $message = $response->getStatusCode()['phrase'];
+            && $status_code_arr['code'] >= 500) {
+            $message = $status_code_arr['phrase'];
         }
 
         $data = [
             'success' => false,
             'error' => [
-                'status' => (string)$response->getStatusCode()['code'],
-                'error' => $response->getStatusCode()['phrase'],
+                'status' => (string)$status_code_arr['code'],
+                'error' => $status_code_arr['phrase'],
                 'message' => $message,
                 'type' => get_class($e),
                 'code' => (string)$e->getCode(),
@@ -98,6 +100,8 @@ abstract class ExceptionHandler
 
     protected function bodyAsText($data): string
     {
+
+        // Escape exception messages
 
         $e = function (mixed $value): string {
             return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
