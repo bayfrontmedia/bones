@@ -3,6 +3,7 @@
 namespace Bayfront\Bones\Application\Kernel;
 
 use Bayfront\Bones\Application\Utilities\App;
+use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
@@ -92,7 +93,7 @@ class ClassDiscovery
 
         $classes = [];
 
-        $list = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, RecursiveDirectoryIterator::SKIP_DOTS));
+        $list = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
 
         foreach ($list as $item) {
 

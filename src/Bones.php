@@ -52,6 +52,7 @@ use Bayfront\Container\NotFoundException;
 use Bayfront\CronScheduler\Cron;
 use Bayfront\CronScheduler\FilesystemException;
 use Bayfront\Encryptor\Encryptor;
+use Bayfront\Encryptor\InvalidCipherException;
 use Bayfront\Hooks\Hooks;
 use Bayfront\HttpRequest\Request;
 use Bayfront\HttpResponse\InvalidStatusCodeException;
@@ -85,7 +86,6 @@ class Bones
      * @param BonesConstructorInterface $constructor
      * @throws ConstantAlreadyDefinedException
      */
-
     public function __construct(BonesConstructorInterface $constructor)
     {
 
@@ -107,7 +107,6 @@ class Bones
      * @return void
      * @noinspection PhpUnusedParameterInspection
      */
-
     protected function safeInclude(string $file, Container $container): void
     {
         include($file);
@@ -119,7 +118,6 @@ class Bones
      *
      * @var array
      */
-
     protected array $interface_services = [];
 
     /**
@@ -131,6 +129,7 @@ class Bones
      * @throws ContainerException
      * @throws DispatchException
      * @throws ErrorException
+     * @throws InvalidCipherException
      * @throws InvalidConfigurationException
      * @throws InvalidStatusCodeException
      * @throws NotFoundException
@@ -143,7 +142,6 @@ class Bones
      * @throws Exception
      * @throws Throwable
      */
-
     public function start(string $interface): void
     {
 
@@ -211,6 +209,10 @@ class Bones
         self::$container->set(FilterService::class, $filters);
         self::$container->setAlias('filters', FilterService::class);
 
+        // ------------------------- Redirect shutdown -------------------------
+
+        $this->registerRedirectShutdown($events, $response);
+
         // ------------------------- Optional services -------------------------
 
         $this->registerOptionalServices();
@@ -241,7 +243,59 @@ class Bones
 
         // ------------------------- Shutdown -------------------------
 
+        $this->doEndEvent($events, $response);
+
+    }
+
+    /**
+     * Has the bones.end event been executed?
+     *
+     * @var bool
+     */
+    protected bool $has_ended = false;
+
+    /**
+     * Execute the bones.end event, once per request.
+     *
+     * @param EventService $events
+     * @param Response $response
+     * @return void
+     */
+    protected function doEndEvent(EventService $events, Response $response): void
+    {
+
+        if ($this->has_ended) {
+            return;
+        }
+
+        $this->has_ended = true; // Set first, in case a subscription exits or throws an exception
+
         $events->doEvent('bones.end', $response);
+
+    }
+
+    /**
+     * Ensure the bones.end event is executed on redirects.
+     *
+     * Redirecting using the response (from the router, a controller, etc.) exits
+     * once sent, so the end of the start method is never reached.
+     *
+     * @param EventService $events
+     * @param Response $response
+     * @return void
+     */
+    protected function registerRedirectShutdown(EventService $events, Response $response): void
+    {
+
+        register_shutdown_function(function () use ($events, $response) {
+
+            $status = $response->getStatusCode()['code'];
+
+            if ($status >= 300 && $status < 400) {
+                $this->doEndEvent($events, $response);
+            }
+
+        });
 
     }
 
@@ -253,7 +307,6 @@ class Bones
      * @throws ConstantAlreadyDefinedException
      * @throws UndefinedConstantException
      */
-
     protected function defineConstants(string $interface): void
     {
         Constants::define('APP_INTERFACE', $interface);
@@ -270,7 +323,6 @@ class Bones
      *
      * @return void
      */
-
     protected function loadEnvironment(): void
     {
         if (file_exists(App::basePath('/.env'))) {
@@ -283,9 +335,9 @@ class Bones
      *
      * @return Encryptor
      * @throws ContainerException
+     * @throws InvalidCipherException
      * @throws InvalidConfigurationException
      */
-
     protected function createEncryptor(): Encryptor
     {
 
@@ -309,7 +361,6 @@ class Bones
      *
      * @return void
      */
-
     protected function configureRuntime(): void
     {
 
@@ -346,7 +397,6 @@ class Bones
      * @return void
      * @throws InvalidConfigurationException
      */
-
     protected function validateApp(): void
     {
 
@@ -378,7 +428,6 @@ class Bones
      * @throws InvalidDatabaseException
      * @throws UnableToConnectException
      */
-
     protected function registerOptionalServices(): void
     {
 
@@ -441,9 +490,13 @@ class Bones
     /**
      * Register the uncaught exception handler.
      *
+     * Exceptions listed below are thrown by the handler itself, not when registering it.
+     *
      * @return void
+     * @throws ContainerException
+     * @throws InvalidStatusCodeException
+     * @throws NotFoundException
      */
-
     protected function registerExceptionHandler(): void
     {
 
@@ -519,7 +572,7 @@ class Bones
             }
 
             if (isset($events)) {
-                $events->doEvent('bones.end', $response);
+                $this->doEndEvent($events, $response);
             }
 
         });
@@ -533,7 +586,6 @@ class Bones
      *
      * @return ExceptionHandlerInterface|null
      */
-
     protected function resolveExceptionHandler(): ?ExceptionHandlerInterface
     {
 
@@ -580,9 +632,11 @@ class Bones
      * Deprecation notices are not converted into exceptions when
      * the app.throw_deprecations config value is FALSE.
      *
+     * Exceptions listed below are thrown by the handler itself, not when registering it.
+     *
      * @return void
+     * @throws ErrorException
      */
-
     protected function registerErrorHandler(): void
     {
 
@@ -611,7 +665,6 @@ class Bones
      * @param int $errno
      * @return string
      */
-
     protected static function getErrorName(int $errno): string
     {
         return match ($errno) {
@@ -641,7 +694,6 @@ class Bones
      *
      * @return string
      */
-
     protected function getMaintenanceClientIp(): string
     {
 
@@ -669,7 +721,6 @@ class Bones
      * @throws InvalidArgumentException
      * @throws Throwable
      */
-
     protected function startHttp(Response $response, EventService $events, FilterService $filters): void
     {
 
@@ -715,7 +766,6 @@ class Bones
      * @throws NotFoundException
      * @throws Exception
      */
-
     protected function startCli(Encryptor $encryptor, EventService $events, FilterService $filters): void
     {
 
@@ -795,7 +845,6 @@ class Bones
      * @throws ServiceException
      * @throws NotFoundException
      */
-
     protected function loadEventSubscriptions(EventService $events): void
     {
         foreach (ClassDiscovery::get(ClassDiscovery::TYPE_EVENTS) as $class) {
@@ -812,7 +861,6 @@ class Bones
      * @throws ServiceException
      * @throws NotFoundException
      */
-
     protected function loadFilterSubscriptions(FilterService $filters): void
     {
         foreach (ClassDiscovery::get(ClassDiscovery::TYPE_FILTERS) as $class) {
@@ -828,7 +876,6 @@ class Bones
      * @throws ContainerException
      * @throws NotFoundException
      */
-
     protected function loadAppCommands(Application $console): void
     {
         foreach (ClassDiscovery::get(ClassDiscovery::TYPE_COMMANDS) as $class) {

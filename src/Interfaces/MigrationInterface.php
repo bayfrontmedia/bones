@@ -17,7 +17,6 @@ interface MigrationInterface
      *
      * @return void
      */
-
     public function up(): void;
 
     /**
@@ -25,7 +24,6 @@ interface MigrationInterface
      *
      * @return void
      */
-
     public function down(): void;
 
 }

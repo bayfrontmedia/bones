@@ -14,7 +14,6 @@ use Bayfront\Container\NotFoundException;
 use Bayfront\HttpResponse\InvalidStatusCodeException;
 use Bayfront\HttpResponse\Response;
 use Bayfront\RouteIt\DispatchException;
-use ReflectionException;
 use ReflectionMethod;
 use Throwable;
 
@@ -45,7 +44,6 @@ class RouterDispatcher
      * @param string $file
      * @return void
      */
-
     protected function safeInclude(string $file): void
     {
         include($file);
@@ -57,9 +55,7 @@ class RouterDispatcher
      * @param string $class_name
      * @param string $method
      * @return bool
-     * @throws ReflectionException
      */
-
     protected function isDispatchableMethod(string $class_name, string $method): bool
     {
 
@@ -84,10 +80,8 @@ class RouterDispatcher
      * @throws ContainerException
      * @throws ServiceException
      * @throws NotFoundException
-     * @throws ReflectionException
      * @throws Throwable
      */
-
     public function dispatchRoute(): mixed
     {
 
@@ -102,9 +96,9 @@ class RouterDispatcher
 
             $this->events->doEvent('app.dispatch', $route);
 
-            $this->response->redirect(Arr::get($route, 'destination', ''), Arr::get($route, 'status', 302));
+            // Sends the response and exits (bones.end is executed on shutdown)
 
-            return true;
+            $this->response->redirect(Arr::get($route, 'destination', ''), Arr::get($route, 'status', 302));
 
         }
 
@@ -127,11 +121,9 @@ class RouterDispatcher
      * @throws ContainerException
      * @throws InvalidStatusCodeException
      * @throws NotFoundException
-     * @throws ReflectionException
      * @throws ServiceException
      * @throws Throwable
      */
-
     protected function dispatchFallback(array $route): mixed
     {
 
@@ -145,18 +137,18 @@ class RouterDispatcher
 
             return $this->dispatchDestination($route);
 
-        } catch (HttpException $e) { // Status intentionally set (e.g. App::abort)
-
-            throw $e;
-
         } catch (Throwable $e) {
 
             /*
              * Unexpected errors must not be reported using the fallback status,
              * so restore the previous status for the exception handler.
+             *
+             * The status of an HttpException is set intentionally (e.g. App::abort),
+             * so it is not changed.
              */
 
-            if ($this->response->getStatusCode()['code'] === $status) {
+            if (!$e instanceof HttpException
+                && $this->response->getStatusCode()['code'] === $status) {
                 $this->response->setStatusCode($previous_status);
             }
 
@@ -173,10 +165,8 @@ class RouterDispatcher
      * @return mixed
      * @throws ContainerException
      * @throws NotFoundException
-     * @throws ReflectionException
      * @throws ServiceException
      */
-
     protected function dispatchDestination(array $route): mixed
     {
 

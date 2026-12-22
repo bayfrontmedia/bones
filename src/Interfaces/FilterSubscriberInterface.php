@@ -14,7 +14,6 @@ interface FilterSubscriberInterface
      *
      * @return array
      */
-
     public function getSubscriptions(): array;
 
 }

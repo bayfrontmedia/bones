@@ -5,6 +5,7 @@ namespace Bayfront\Bones\Application\Kernel\Console;
 use Bayfront\Bones\Exceptions\ConsoleException;
 use Bayfront\Bones\Exceptions\FileAlreadyExistsException;
 use Bayfront\Bones\Exceptions\UnableToCopyException;
+use Exception;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class ConsoleUtilities
@@ -19,7 +20,6 @@ class ConsoleUtilities
      * @throws UnableToCopyException
      * @throws FileAlreadyExistsException
      */
-
     public static function copyFile(string $src, string $dest): void
     {
 
@@ -47,7 +47,6 @@ class ConsoleUtilities
      * @return void
      * @throws ConsoleException
      */
-
     public static function replaceFileContents(string $src, array $replacements): void
     {
 
@@ -79,7 +78,6 @@ class ConsoleUtilities
      * @param string $contents
      * @return bool
      */
-
     public static function writeFileAtomic(string $file, string $contents): bool
     {
 
@@ -91,7 +89,7 @@ class ConsoleUtilities
 
         try {
             $tmp = $dir . '/.' . basename($file) . '.' . bin2hex(random_bytes(6)) . '.tmp';
-        } catch (\Exception) {
+        } catch (Exception) {
             $tmp = $dir . '/.' . basename($file) . '.' . uniqid('', true) . '.tmp';
         }
 
@@ -114,7 +112,6 @@ class ConsoleUtilities
      * @param string $name
      * @return bool
      */
-
     public static function isValidClassName(string $name): bool
     {
         return preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) === 1;
@@ -133,7 +130,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgInstalling(string $name, OutputInterface $output): void
     {
         $output->writeln('Installing ' . $name . '...');
@@ -157,7 +153,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgInstalled(string $name, OutputInterface $output): void
     {
         $output->writeln('<info>' . ucfirst($name) . ' successfully installed!</info>');
@@ -168,7 +163,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgEnvInstalled(string $name, OutputInterface $output): void
     {
         $output->writeln('<info>' . ucfirst($name) . ' successfully added to .env!</info>');
@@ -179,7 +173,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgInstallComplete(string $name, OutputInterface $output): void
     {
         $output->writeln('<info>' . ucfirst($name) . ' installation complete!</info>');
@@ -192,7 +185,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgEnvExists(string $name, OutputInterface $output): void
     {
         $output->writeln('<error>Unable to add ' . $name . ' to .env: One or more variables already exist</error>');
@@ -203,7 +195,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgEnvFailedToWrite(string $name, OutputInterface $output): void
     {
         $output->writeln('<error>Unable to add ' . $name . ' to .env: Check permissions and try again.</error>');
@@ -214,7 +205,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgFileExists(string $name, OutputInterface $output): void
     {
         $output->writeln('<error>Skipping ' . $name . ': File already exists</error>');
@@ -225,7 +215,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgUnableToCopy(string $name, OutputInterface $output): void
     {
         $output->writeln('<error>Unable to copy ' . $name . ': Check permissions and try again.</error>');
@@ -236,7 +225,6 @@ class ConsoleUtilities
      * @param OutputInterface $output
      * @return void
      */
-
     public static function msgFailedToWrite(string $name, OutputInterface $output): void
     {
         $output->writeln('<error>Unable to write to ' . $name . ' file: Check permissions and try again.</error>');

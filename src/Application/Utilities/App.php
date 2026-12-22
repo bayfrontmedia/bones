@@ -19,10 +19,9 @@ use Throwable;
 class App
 {
 
-    /**
+    /*
      * These constants can be used to check against the environment().
      */
-
     public const ENV_DEV = 'dev';
     public const ENV_STAGING = 'staging';
     public const ENV_QA = 'qa';
@@ -33,7 +32,6 @@ class App
      *
      * @return string
      */
-
     public static function environment(): string
     {
         return self::getConfig('app.environment', '');
@@ -44,16 +42,14 @@ class App
      *
      * @return bool
      */
-
     public static function isDebug(): bool
     {
         return filter_var(self::getConfig('app.debug', false), FILTER_VALIDATE_BOOLEAN);
     }
 
-    /**
+    /*
      * These constants can be used to check against the interface.
      */
-
     public const INTERFACE_CLI = 'CLI';
     public const INTERFACE_HTTP = 'HTTP';
 
@@ -62,7 +58,6 @@ class App
      *
      * @return string
      */
-
     public static function getInterface(): string
     {
         try {
@@ -83,7 +78,6 @@ class App
      * @param $default (Default value to return if not existing)
      * @return mixed
      */
-
     public static function getEnv(string $key, $default = null): mixed
     {
 
@@ -110,7 +104,6 @@ class App
      * @param string $key
      * @return bool
      */
-
     public static function envHas(string $key): bool
     {
         return isset($_ENV[$key]);
@@ -129,7 +122,6 @@ class App
      *
      * @return array|null
      */
-
     protected static function readConfigCache(): ?array
     {
 
@@ -177,10 +169,8 @@ class App
      *
      * @param $key string (Key to retrieve in dot notation)
      * @param $default mixed|null (Default value to return if not existing)
-     *
      * @return mixed
      */
-
     public static function getConfig(string $key, mixed $default = null): mixed
     {
 
@@ -245,7 +235,6 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function basePath(string $path = ''): string
     {
         try {
@@ -261,7 +250,6 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function publicPath(string $path = ''): string
     {
         try {
@@ -277,7 +265,6 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function configPath(string $path = ''): string
     {
         try {
@@ -293,7 +280,6 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function resourcesPath(string $path = ''): string
     {
         try {
@@ -309,7 +295,6 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function storagePath(string $path = ''): string
     {
         try {
@@ -323,12 +308,9 @@ class App
      * Create a cryptographically secure key of random bytes.
      *
      * @param int $characters (Number of characters of binary data)
-     *
      * @return string
-     *
      * @throws Exception
      */
-
     public static function createKey(int $characters = 32): string
     {
         return bin2hex(random_bytes($characters));
@@ -360,7 +342,6 @@ class App
      * @param string $algo (Any valid hash algorithm)
      * @param string $password_algo (Any valid password algorithm constant)
      * @param array $options (Any valid algorithm constant options)
-     *
      * @return string (Hashed password)
      */
     public static function createPasswordHash(string $data, string $key, string $algo = 'sha256', string $password_algo = PASSWORD_DEFAULT, array $options = []): string
@@ -401,7 +382,6 @@ class App
      * @param int $decimals
      * @return string
      */
-
     public static function getElapsedTime(float $timestamp = 0, int $decimals = 3): string
     {
         if ($timestamp == 0) {
@@ -422,7 +402,6 @@ class App
      *
      * @return string
      */
-
     public static function getBonesVersion(): string
     {
         try {
@@ -437,7 +416,6 @@ class App
      *
      * @return Container
      */
-
     public static function getContainer(): Container
     {
         return Bones::$container;
@@ -454,7 +432,6 @@ class App
      * @return void
      * @throws ContainerException
      */
-
     public static function set(string $id, mixed $value, bool $overwrite = false): void
     {
         self::getContainer()->set($id, $value, $overwrite);
@@ -467,7 +444,6 @@ class App
      * @return mixed
      * @throws NotFoundException
      */
-
     public static function get(string $id): mixed
     {
         return self::getContainer()->get($id);
@@ -483,7 +459,6 @@ class App
      * @throws ContainerException
      * @throws NotFoundException
      */
-
     public static function make(string $class, array $params = []): mixed
     {
         return self::getContainer()->make($class, $params);
@@ -496,7 +471,6 @@ class App
      * @param string $id
      * @return bool
      */
-
     public static function has(string $id): bool
     {
         return self::getContainer()->has($id);
@@ -516,7 +490,6 @@ class App
      * @throws HttpException
      * @throws InvalidArgumentException
      */
-
     public static function abort(int $status_code, string $message = '', array $headers = [], int $code = 0): void
     {
 

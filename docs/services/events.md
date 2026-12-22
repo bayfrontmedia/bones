@@ -121,6 +121,8 @@ using `php bones schedule:run`. The response of the scheduler's [run method](htt
 - `bones.exception`: Executes when a `Bayfront\Bones\Exceptions\BonesException` is thrown. 
 This event accepts two parameters: the [Response](response.md) service and the [thrown exception](../usage/exceptions.md).
 - `bones.end`: Executes as the last event. The [Response](response.md) service is passed as a parameter.
+This event executes once per request, including after a redirect has been sent using the `Response` service.
+It does not execute if the app calls `exit` for any other reason.
 
 The underlying PHP Hooks library also has its own default events:
 

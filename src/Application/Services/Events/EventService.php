@@ -20,7 +20,6 @@ class EventService
      * Return an array of all event subscriptions.
      * @return array
      */
-
     public function getSubscriptions(): array
     {
         return $this->hooks->getEvents();
@@ -33,7 +32,6 @@ class EventService
      * @return void
      * @throws ServiceException
      */
-
     public function addSubscriptions(EventSubscriberInterface $subscriber): void
     {
 
@@ -62,7 +60,6 @@ class EventService
      * @param ...$arg
      * @return void
      */
-
     public function doEvent(string $event, ...$arg): void
     {
         $this->hooks->doEvent($event, ...$arg);

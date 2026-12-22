@@ -17,7 +17,6 @@ class BonesConstructor implements BonesConstructorInterface
      * @param array $config
      * @throws BonesConstructorException
      */
-
     public function __construct(array $config)
     {
 
@@ -38,7 +37,6 @@ class BonesConstructor implements BonesConstructorInterface
     /**
      * @inheritDoc
      */
-
     public function getBasePath(): string
     {
         return $this->config['base_path'];
@@ -47,7 +45,6 @@ class BonesConstructor implements BonesConstructorInterface
     /**
      * @inheritDoc
      */
-
     public function getPublicPath(): string
     {
         return $this->config['public_path'];

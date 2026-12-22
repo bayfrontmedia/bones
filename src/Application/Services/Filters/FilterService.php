@@ -18,9 +18,9 @@ class FilterService
 
     /**
      * Return an array of all filter subscriptions.
+     *
      * @return array
      */
-
     public function getSubscriptions(): array
     {
         return $this->hooks->getFilters();
@@ -33,7 +33,6 @@ class FilterService
      * @return void
      * @throws ServiceException
      */
-
     public function addSubscriptions(FilterSubscriberInterface $subscriber): void
     {
 
@@ -62,7 +61,6 @@ class FilterService
      * @param $value
      * @return mixed
      */
-
     public function doFilter(string $name, $value): mixed
     {
         return $this->hooks->doFilter($name, $value);

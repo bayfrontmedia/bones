@@ -14,7 +14,6 @@ interface EventSubscriberInterface
      *
      * @return array
      */
-
     public function getSubscriptions(): array;
 
 }
