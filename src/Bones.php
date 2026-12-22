@@ -141,6 +141,7 @@ class Bones
      * @throws InvalidDatabaseException
      * @throws UnableToConnectException
      * @throws Exception
+     * @throws Throwable
      */
 
     public function start(string $interface): void
@@ -666,6 +667,7 @@ class Bones
      * @throws NotFoundException
      * @throws ServiceException
      * @throws InvalidArgumentException
+     * @throws Throwable
      */
 
     protected function startHttp(Response $response, EventService $events, FilterService $filters): void

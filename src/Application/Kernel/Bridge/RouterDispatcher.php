@@ -6,6 +6,7 @@ use Bayfront\ArrayHelpers\Arr;
 use Bayfront\Bones\Application\Services\Events\EventService;
 use Bayfront\Bones\Application\Services\Filters\FilterService;
 use Bayfront\Bones\Application\Utilities\App;
+use Bayfront\Bones\Exceptions\HttpException;
 use Bayfront\Bones\Exceptions\ServiceException;
 use Bayfront\Container\Container;
 use Bayfront\Container\ContainerException;
@@ -15,6 +16,7 @@ use Bayfront\HttpResponse\Response;
 use Bayfront\RouteIt\DispatchException;
 use ReflectionException;
 use ReflectionMethod;
+use Throwable;
 
 /**
  * Used to dispatch a Route-It route using the service container.
@@ -83,6 +85,7 @@ class RouterDispatcher
      * @throws ServiceException
      * @throws NotFoundException
      * @throws ReflectionException
+     * @throws Throwable
      */
 
     public function dispatchRoute(): mixed
@@ -104,6 +107,78 @@ class RouterDispatcher
             return true;
 
         }
+
+        if (Arr::get($route, 'type') == 'fallback') {
+            return $this->dispatchFallback($route);
+        }
+
+        return $this->dispatchDestination($route);
+
+    }
+
+    /**
+     * Dispatch fallback route using its HTTP status code (404).
+     *
+     * The status is set before dispatching, so it can be overridden by the destination
+     * or by an app.dispatch event subscription.
+     *
+     * @param array $route
+     * @return mixed
+     * @throws ContainerException
+     * @throws InvalidStatusCodeException
+     * @throws NotFoundException
+     * @throws ReflectionException
+     * @throws ServiceException
+     * @throws Throwable
+     */
+
+    protected function dispatchFallback(array $route): mixed
+    {
+
+        $status = (int)Arr::get($route, 'status', 404);
+        $previous_status = $this->response->getStatusCode()['code'];
+
+        $this->response->setStatusCode($status);
+        http_response_code($status); // The destination may output without using the response
+
+        try {
+
+            return $this->dispatchDestination($route);
+
+        } catch (HttpException $e) { // Status intentionally set (e.g. App::abort)
+
+            throw $e;
+
+        } catch (Throwable $e) {
+
+            /*
+             * Unexpected errors must not be reported using the fallback status,
+             * so restore the previous status for the exception handler.
+             */
+
+            if ($this->response->getStatusCode()['code'] === $status) {
+                $this->response->setStatusCode($previous_status);
+            }
+
+            throw $e;
+
+        }
+
+    }
+
+    /**
+     * Dispatch to the route destination.
+     *
+     * @param array $route
+     * @return mixed
+     * @throws ContainerException
+     * @throws NotFoundException
+     * @throws ReflectionException
+     * @throws ServiceException
+     */
+
+    protected function dispatchDestination(array $route): mixed
+    {
 
         if (Arr::get($route, 'type') == 'route' || Arr::get($route, 'type') == 'automap' || Arr::get($route, 'type') == 'fallback') {
 

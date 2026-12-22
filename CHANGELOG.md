@@ -40,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed corrupt commands, events or filters cache silently disabling them (now falls back to scanning directories)
 - Fixed router dispatching to a missing or non-public controller method causing a fatal error
 - Fixed router class namespace matching a namespace that only shares a prefix
+- Fixed router fallbacks responding with a `200` status instead of `404`. 
+Fallbacks used as a catch-all page (e.g. a single-page app) must now set their own status
 - Fixed failed file writes being undetected, and empty writes being treated as failures, in console commands
 - Fixed `install:key` throwing an uncaught error when `.env` does not exist
 - Fixed `cache:list` failing when a cache file is invalid
