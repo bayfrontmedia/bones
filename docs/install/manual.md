@@ -165,6 +165,33 @@ In addition, it is recommended to create a symlink in your public web root to a 
 
 Or, change "storage" to whatever you want the public storage directory to be named.
 
+### Storage permissions
+
+The web server must be able to write to the `/storage/app` directory.
+From the base path of your project, create the directory and make the web server's user its owner:
+
+```shell
+mkdir -p storage/app/temp
+sudo chown -R www-data:www-data storage/app
+```
+
+The `temp` directory is used by the [scheduler](../services/scheduler.md), if installed.
+
+Replace `www-data` with the user PHP runs as on your server, such as `apache` or `nginx`.
+If the app saves files to `/storage/public`, its owner must be changed in the same way.
+
+To prevent permission errors, anything which writes to these directories must run as the same user.
+This includes the scheduler's [cron job](../services/scheduler.md), and any of the app's own console commands which write to them:
+
+```shell
+sudo -u www-data php bones COMMAND
+```
+
+All other [console commands](../usage/console.md), such as `cache:save` and `down`, should run as the user who deploys the app.
+These write to `/storage/bones`, which the web server only needs to read.
+
+Setting permissions is typically not needed for local development when PHP runs as your own user.
+
 ### Caching items
 
 Performance can be greatly improved by caching items.

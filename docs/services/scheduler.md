@@ -19,7 +19,14 @@ Scheduled jobs are typically setup as a cron job on the server.
 **Example crontab entry:**
 
 ```
-* * * * * /path/to/php/bin cd /path/to/your/app && php bones schedule:run >> /dev/null 2>&1
+* * * * * cd /path/to/your/app && /path/to/php bones schedule:run >> /dev/null 2>&1
+```
+
+The cron job should run as the same user as the web server, so both are able to write to the `/storage/app` directory
+([more info](../install/manual.md#storage-permissions)). For example, to edit the crontab of the `www-data` user:
+
+```shell
+sudo crontab -u www-data -e
 ```
 
 The `app.schedule.start` event is executed just before the jobs are ran. 
