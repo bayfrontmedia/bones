@@ -52,6 +52,7 @@ class FilterList extends Command
 
         $return = [];
 
+        /** @var array<string> $return_subscriptions */
         $return_subscriptions = $input->getOption('filter');
 
         // Lowercase all as in_array is case-sensitive
@@ -64,31 +65,36 @@ class FilterList extends Command
 
             // Lowercase method as in_array is case-sensitive
 
-            if ((empty($return_subscriptions) || in_array(strtolower($filter), $return_subscriptions))
+            if ((empty($return_subscriptions) || in_array(strtolower((string)$filter), $return_subscriptions))
                 && is_array($subscription)) {
+
+                /** @var array{function: mixed, priority: int} $queue */
 
                 foreach ($subscription as $queue) {
 
-                    $function = '[' . strtoupper(gettype(Arr::get($queue, 'function'))) . ']';
+                    $callable = $queue['function'];
 
-                    if (is_string(Arr::get($queue, 'function'))) {
+                    if (is_string($callable)) {
 
-                        $function = Arr::get($queue, 'function', '');
+                        $function = $callable;
 
-                    } else if (is_array(Arr::get($queue, 'function'))) {
+                    } else if (is_array($callable)
+                        && isset($callable[0], $callable[1])
+                        && $callable[0] instanceof FilterSubscriberInterface
+                        && is_string($callable[1])) {
 
-                        if (Arr::get($queue, 'function')[0] instanceof FilterSubscriberInterface) {
+                        $function = get_class($callable[0]) . '::' . $callable[1];
 
-                            $function = get_class(Arr::get($queue, 'function')[0]) . '::' . Arr::get($queue, 'function')[1];
+                    } else {
 
-                        }
+                        $function = '[' . strtoupper(gettype($callable)) . ']';
 
                     }
 
                     $return[] = [
                         'subscription' => $function,
                         'filter' => $filter,
-                        'priority' => Arr::get($queue, 'priority')
+                        'priority' => $queue['priority']
                     ];
 
                 }
@@ -99,7 +105,9 @@ class FilterList extends Command
 
         // Sort
 
-        $sort = strtolower((string)$input->getOption('sort'));
+        /** @var string|null $sort */
+        $sort = $input->getOption('sort');
+        $sort = strtolower((string)$sort);
 
         if ($sort == 'filter') {
             $return = Arr::multisort($return, 'filter');
@@ -112,7 +120,7 @@ class FilterList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {

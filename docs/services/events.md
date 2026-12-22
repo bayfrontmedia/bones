@@ -71,7 +71,7 @@ Execute all subscriptions for an event in order of priority.
 **Parameters:**
 
 - `$event` (string)
-- `...$arg` (Optional arguments)
+- `...$arg` (mixed): Optional arguments
 
 **Returns:**
 
@@ -87,7 +87,7 @@ $events->doEvent('app.event');
 
 Each event subscriber contains one or more subscriptions.
 
-To create an event subscriber, use the `make:event` [console command](#console-commands).
+To create an event subscriber, use the `php bones make:event` [console command](#console-commands).
 
 ### Caching event subscribers
 

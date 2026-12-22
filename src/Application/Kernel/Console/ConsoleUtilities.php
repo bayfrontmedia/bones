@@ -2,14 +2,44 @@
 
 namespace Bayfront\Bones\Application\Kernel\Console;
 
+use Bayfront\Bones\Application\Utilities\App;
+use Bayfront\Bones\Application\Utilities\Constants;
 use Bayfront\Bones\Exceptions\ConsoleException;
 use Bayfront\Bones\Exceptions\FileAlreadyExistsException;
 use Bayfront\Bones\Exceptions\UnableToCopyException;
+use Bayfront\Bones\Exceptions\UndefinedConstantException;
 use Exception;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class ConsoleUtilities
 {
+
+    /**
+     * Return path to the Bones resources directory.
+     *
+     * @return string
+     * @throws UndefinedConstantException
+     */
+    public static function getResourcesPath(): string
+    {
+        /** @var string $path */
+        $path = Constants::get('BONES_RESOURCES_PATH');
+
+        return $path;
+    }
+
+    /**
+     * Return the app namespace, without trailing backslash.
+     *
+     * @return string
+     */
+    public static function getAppNamespace(): string
+    {
+        /** @var string $namespace */
+        $namespace = App::getConfig('app.namespace');
+
+        return rtrim($namespace, '\\');
+    }
 
     /**
      * Copy file.
@@ -43,16 +73,12 @@ class ConsoleUtilities
      * Replace file contents.
      *
      * @param string $src
-     * @param array $replacements
+     * @param array<string, string> $replacements
      * @return void
      * @throws ConsoleException
      */
     public static function replaceFileContents(string $src, array $replacements): void
     {
-
-        if (!is_file($src) || !is_readable($src)) {
-            throw new ConsoleException('Unable to read file (' . basename($src) . ')');
-        }
 
         $contents = file_get_contents($src);
 

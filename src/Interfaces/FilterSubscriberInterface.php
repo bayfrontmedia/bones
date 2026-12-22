@@ -2,6 +2,8 @@
 
 namespace Bayfront\Bones\Interfaces;
 
+use Bayfront\Bones\Application\Services\Filters\FilterSubscription;
+
 interface FilterSubscriberInterface
 {
 
@@ -12,7 +14,7 @@ interface FilterSubscriberInterface
      *   new FilterSubscription('filter.name', [$this, 'methodName'], 10),
      * ]
      *
-     * @return array
+     * @return array<FilterSubscription>
      */
     public function getSubscriptions(): array;
 

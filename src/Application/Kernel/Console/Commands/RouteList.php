@@ -54,7 +54,9 @@ class RouteList extends Command
 
         $return = [];
 
+        /** @var array<string> $return_methods */
         $return_methods = $input->getOption('method');
+        /** @var array<string> $return_hosts */
         $return_hosts = $input->getOption('host');
 
         // Lowercase all as in_array is case-sensitive
@@ -73,29 +75,25 @@ class RouteList extends Command
 
             // Lowercase method as in_array is case-sensitive
 
-            if ((empty($return_methods) || in_array(strtolower($method), $return_methods))
-                && is_array($hosts)) {
+            if (empty($return_methods) || in_array(strtolower($method), $return_methods)) {
 
                 foreach ($hosts as $host => $paths) {
 
-                    if (empty($return_hosts) || in_array($host, $return_hosts)
-                        && is_array($paths)) {
+                    if (empty($return_hosts) || in_array($host, $return_hosts)) {
 
                         foreach ($paths as $path => $route) {
 
-                            $name = '';
+                            $name = $route['name'] ?? '';
 
-                            if (is_array($route)) {
-                                $name = Arr::get($route, 'name', '');
-                            }
-
-                            $dest = Arr::get($route, 'destination');
+                            $dest = $route['destination'] ?? null;
 
                             if (!$dest) {
                                 $destination = '';
                             } else if (is_string($dest)) {
                                 $destination = $dest;
-                            } else if (is_array($dest) && isset($dest[0]) && isset($dest[1])) {
+                            } else if (is_array($dest)
+                                && isset($dest[0]) && is_string($dest[0])
+                                && isset($dest[1]) && is_string($dest[1])) {
                                 $destination = $dest[0] . ':' . $dest[1];
                             } else {
                                 $destination = '[' . strtoupper(gettype($dest)) . ']';
@@ -121,7 +119,9 @@ class RouteList extends Command
 
         // Sort
 
-        $sort = strtolower((string)$input->getOption('sort'));
+        /** @var string|null $sort */
+        $sort = $input->getOption('sort');
+        $sort = strtolower((string)$sort);
 
         if ($sort == 'host') {
             $return = Arr::multisort($return, 'host');
@@ -138,7 +138,7 @@ class RouteList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {

@@ -20,10 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `Bones::VERSION` constant
 - Added optional `app.trust_proxy_headers`, `app.hide_exception_messages` and `app.throw_deprecations` config values
 - Added `ConsoleUtilities::writeFileAtomic` and `ConsoleUtilities::isValidClassName` methods
+- Added PHPUnit tests, PHPStan analysis and a GitHub Actions workflow
 
 ### Changed
 
-- Error and exception handlers are registered before the environment is loaded
+- Updated the minimum PHP version to `8.2`, which was already required by the `symfony/console` dependency
+- Updated dependencies
+- Exception handler is registered before the environment is loaded
 - `Bones::start` split into smaller protected methods
 - App exception handler is created using the container, allowing dependencies to be injected
 - Class discovery for console commands, events and filters consolidated into a single class
@@ -38,7 +41,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed previous exception trace returning the trace of the current exception
 - Fixed unreadable config cache causing all config values to be empty (now falls back to config files)
 - Fixed corrupt commands, events or filters cache silently disabling them (now falls back to scanning directories)
-- Fixed router dispatching to a missing or non-public controller method causing a fatal error
 - Fixed router class namespace matching a namespace that only shares a prefix
 - Fixed router fallbacks responding with a `200` status instead of `404`. 
 Fallbacks used as a catch-all page (e.g. a single-page app) must now set their own status

@@ -46,7 +46,9 @@ use Bayfront\Bones\Exceptions\InvalidConfigurationException;
 use Bayfront\Bones\Exceptions\ServiceException;
 use Bayfront\Bones\Exceptions\UndefinedConstantException;
 use Bayfront\Bones\Interfaces\BonesConstructorInterface;
+use Bayfront\Bones\Interfaces\EventSubscriberInterface;
 use Bayfront\Bones\Interfaces\ExceptionHandlerInterface;
+use Bayfront\Bones\Interfaces\FilterSubscriberInterface;
 use Bayfront\Container\Container;
 use Bayfront\Container\ContainerException;
 use Bayfront\Container\NotFoundException;
@@ -60,6 +62,7 @@ use Bayfront\HttpResponse\InvalidStatusCodeException;
 use Bayfront\HttpResponse\Response;
 use Bayfront\RouteIt\DispatchException;
 use Bayfront\RouteIt\Router;
+use Bayfront\SimplePdo\Db;
 use Bayfront\SimplePdo\DbFactory;
 use Bayfront\SimplePdo\Exceptions\ConfigurationException;
 use Bayfront\SimplePdo\Exceptions\InvalidDatabaseException;
@@ -70,6 +73,7 @@ use Dotenv\Dotenv;
 use Exception;
 use Throwable;
 use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Command\Command;
 
 class Bones
 {
@@ -117,7 +121,7 @@ class Bones
      * Services to pass to the proper method based on interface.
      * startHttp, startCli
      *
-     * @var array
+     * @var array{scheduler?: Cron, db?: Db, router?: Router}
      */
     protected array $interface_services = [];
 
@@ -164,15 +168,14 @@ class Bones
         self::$container->set(Response::class, $response);
         self::$container->setAlias('response', Response::class);
 
-        // ------------------------- Error and exception handlers -------------------------
+        // ------------------------- Exception handler -------------------------
 
         /*
-         * Registered as early as possible so errors thrown while loading
+         * Registered as early as possible so exceptions thrown while loading
          * the environment are handled by Bones.
          */
 
         $this->registerExceptionHandler();
-        $this->registerErrorHandler();
 
         // ------------------------- Load environment variables -------------------------
 
@@ -193,6 +196,15 @@ class Bones
         // ------------------------- Runtime settings -------------------------
 
         $this->configureRuntime();
+
+        // ------------------------- Error handler -------------------------
+
+        /*
+         * Registered after the environment and app config are loaded,
+         * so PHP errors raised by them are not converted into exceptions.
+         */
+
+        $this->registerErrorHandler();
 
         // ------------------------- Check for required files and config -------------------------
 
@@ -333,12 +345,17 @@ class Bones
      */
     protected function defineConstants(string $interface): void
     {
+        /** @var string $base_path */
+        $base_path = Constants::get('APP_BASE_PATH');
+
+        $bones_path = rtrim(dirname(__FILE__, 2), '/');
+
         Constants::define('APP_INTERFACE', $interface);
-        Constants::define('APP_CONFIG_PATH', Constants::get('APP_BASE_PATH') . '/config');
-        Constants::define('APP_RESOURCES_PATH', Constants::get('APP_BASE_PATH') . '/resources');
-        Constants::define('APP_STORAGE_PATH', Constants::get('APP_BASE_PATH') . '/storage');
-        Constants::define('BONES_BASE_PATH', rtrim(dirname(__FILE__, 2), '/'));
-        Constants::define('BONES_RESOURCES_PATH', Constants::get('BONES_BASE_PATH') . '/resources');
+        Constants::define('APP_CONFIG_PATH', $base_path . '/config');
+        Constants::define('APP_RESOURCES_PATH', $base_path . '/resources');
+        Constants::define('APP_STORAGE_PATH', $base_path . '/storage');
+        Constants::define('BONES_BASE_PATH', $bones_path);
+        Constants::define('BONES_RESOURCES_PATH', $bones_path . '/resources');
         Constants::define('BONES_VERSION', self::VERSION);
     }
 
@@ -428,7 +445,10 @@ class Bones
             throw new InvalidConfigurationException('Unable to start app: missing required file');
         }
 
-        if (Arr::isMissing(App::getConfig('app', []), [
+        /** @var array<mixed> $config */
+        $config = App::getConfig('app', []);
+
+        if (Arr::isMissing($config, [
             'namespace',
             'key',
             'debug',
@@ -459,7 +479,10 @@ class Bones
 
         if (is_array(App::getConfig('scheduler'))) {
 
+            /** @var string $lock_file_path */
             $lock_file_path = App::getConfig('scheduler.lock_file_path', App::storagePath('/app/temp'));
+
+            /** @var string $output_file */
             $output_file = App::getConfig('scheduler.output_file', App::storagePath('/app/cron/cron-' . date('Y-m-d') . '.txt'));
 
             if (!is_dir($lock_file_path)) { // Prevent Cron constructor from throwing an exception
@@ -490,7 +513,10 @@ class Bones
 
         if (is_array(App::getConfig('router'))) {
 
-            $this->interface_services['router'] = new Router(App::getConfig('router'));
+            /** @var array{automapping_enabled?: bool, automapping_namespace?: string, automapping_route_prefix?: string, class_namespace?: string, files_root_path?: string, force_lowercase_url?: bool} $options */
+            $options = App::getConfig('router');
+
+            $this->interface_services['router'] = new Router($options);
 
             self::$container->set(Router::class, $this->interface_services['router']);
             self::$container->setAlias('router', Router::class);
@@ -502,7 +528,10 @@ class Bones
         if (is_array(App::getConfig('veil'))) {
 
             self::$container->set(Veil::class, function () {
-                return new Veil(App::getConfig('veil'));
+                /** @var array<string, string> $options */
+                $options = App::getConfig('veil');
+
+                return new Veil($options);
             });
 
             self::$container->setAlias('veil', Veil::class);
@@ -620,8 +649,11 @@ class Bones
     protected function resolveExceptionHandler(): ?ExceptionHandlerInterface
     {
 
+        /** @var string|null $namespace */
+        $namespace = App::getConfig('app.namespace', 'App\\');
+
         $handler_classes = [
-            rtrim((string)App::getConfig('app.namespace', 'App\\'), '\\') . '\\Exceptions\\Handler',
+            rtrim((string)$namespace, '\\') . '\\Exceptions\\Handler',
             Handler::class
         ];
 
@@ -772,7 +804,10 @@ class Bones
             }
 
             if (!in_array($this->getMaintenanceClientIp(), (array)Arr::get($down, 'allow', []), true)) {
-                App::abort(503, (string)Arr::get($down, 'message', ''));
+                /** @var string|null $message */
+                $message = Arr::get($down, 'message', '');
+
+                App::abort(503, (string)$message);
             }
 
         }
@@ -895,7 +930,10 @@ class Bones
     protected function loadEventSubscriptions(EventService $events): void
     {
         foreach (ClassDiscovery::get(ClassDiscovery::TYPE_EVENTS) as $class) {
-            $events->addSubscriptions(self::$container->make($class));
+            /** @var EventSubscriberInterface $subscriber */
+            $subscriber = self::$container->make($class);
+
+            $events->addSubscriptions($subscriber);
         }
     }
 
@@ -911,7 +949,10 @@ class Bones
     protected function loadFilterSubscriptions(FilterService $filters): void
     {
         foreach (ClassDiscovery::get(ClassDiscovery::TYPE_FILTERS) as $class) {
-            $filters->addSubscriptions(self::$container->make($class));
+            /** @var FilterSubscriberInterface $subscriber */
+            $subscriber = self::$container->make($class);
+
+            $filters->addSubscriptions($subscriber);
         }
     }
 
@@ -926,7 +967,10 @@ class Bones
     protected function loadAppCommands(Application $console): void
     {
         foreach (ClassDiscovery::get(ClassDiscovery::TYPE_COMMANDS) as $class) {
-            $console->addCommand(self::$container->make($class));
+            /** @var Command $command */
+            $command = self::$container->make($class);
+
+            $console->addCommand($command);
         }
     }
 

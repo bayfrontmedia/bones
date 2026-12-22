@@ -56,15 +56,17 @@ class ScheduleList extends Command
             $return[] = [
                 'name' => $name,
                 'schedule' => Arr::get($job, 'at', ''),
-                'prev_date' => $this->scheduler->getPreviousDate($name),
-                'next_date' => $this->scheduler->getNextDate($name)
+                'prev_date' => $this->scheduler->getPreviousDate((string)$name),
+                'next_date' => $this->scheduler->getNextDate((string)$name)
             ];
 
         }
 
         // Sort
 
-        $sort = strtolower((string)$input->getOption('sort'));
+        /** @var string|null $sort */
+        $sort = $input->getOption('sort');
+        $sort = strtolower((string)$sort);
 
         if ($sort == 'schedule') {
             $return = Arr::multisort($return, 'schedule');
@@ -79,7 +81,7 @@ class ScheduleList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {

@@ -9,6 +9,7 @@ use Bayfront\Container\Container;
 use Bayfront\SimplePdo\Db;
 use Exception;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -63,13 +64,17 @@ class MigrateDown extends Command
             return Command::FAILURE;
         }
 
-        $db = (string)$input->getOption('db');
+        /** @var string|null $db */
+        $db = $input->getOption('db');
+        $db = (string)$db;
 
         if ($db !== '') {
             $this->db->useConnection($db);
         }
 
-        $batch = (int)$input->getOption('batch');
+        /** @var string|null $batch */
+        $batch = $input->getOption('batch');
+        $batch = (int)$batch;
 
         if ($batch == 0) {
 
@@ -86,6 +91,7 @@ class MigrateDown extends Command
 
         }
 
+        /** @var array<array{id: int, name: string, batch: int}> $ran_migrations */
         $ran_migrations = $this->db->select("SELECT id, name, batch FROM $migrations_table WHERE batch >= :batch ORDER BY id DESC", [
             'batch' => $batch
         ]);
@@ -115,10 +121,10 @@ class MigrateDown extends Command
 
         if (!$input->getOption('force')) {
 
+            /** @var QuestionHelper $helper */
             $helper = $this->getHelper('question');
             $question = new ConfirmationQuestion('Continue with this action? [y/n]', false);
 
-            /** @noinspection PhpPossiblePolymorphicInvocationInspection */
             if (!$helper->ask($input, $output, $question)) {
 
                 $output->writeln('<info>Migration aborted!</info>');
@@ -129,6 +135,7 @@ class MigrateDown extends Command
 
         // Run migrations
 
+        /** @var array<mixed> $known_migrations */
         $known_migrations = $this->filters->doFilter('bones.migrations', []);
 
         if (empty($known_migrations)) {
@@ -136,10 +143,7 @@ class MigrateDown extends Command
             return Command::SUCCESS;
         }
 
-        /**
-         * Array key = name of migration
-         * @var MigrationInterface $known_migration
-         */
+        // Array key = name of migration
         foreach ($known_migrations as $k => $known_migration) {
 
             if (!$known_migration instanceof MigrationInterface) {
@@ -152,9 +156,12 @@ class MigrateDown extends Command
 
         }
 
+        /** @var array<string, MigrationInterface> $migrations */
+        $migrations = $known_migrations;
+
         foreach ($ran_migrations as $ran) {
 
-            if (!isset($known_migrations[$ran['name']])) {
+            if (!isset($migrations[$ran['name']])) {
                 $output->writeln('<error>Unable to perform migration: Migration does not exist (' . $ran['name'] . ')</error>');
                 continue;
             }
@@ -163,7 +170,7 @@ class MigrateDown extends Command
 
             // Run migration
 
-            $known_migrations[$ran['name']]->down();
+            $migrations[$ran['name']]->down();
 
             // Remove from migrations table
 

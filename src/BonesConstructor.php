@@ -9,12 +9,11 @@ use Bayfront\Bones\Interfaces\BonesConstructorInterface;
 class BonesConstructor implements BonesConstructorInterface
 {
 
-    /** @var array */
-
+    /** @var array<mixed> */
     protected array $config;
 
     /**
-     * @param array $config
+     * @param array<mixed> $config
      * @throws BonesConstructorException
      */
     public function __construct(array $config)
@@ -39,7 +38,10 @@ class BonesConstructor implements BonesConstructorInterface
      */
     public function getBasePath(): string
     {
-        return $this->config['base_path'];
+        /** @var string $path */
+        $path = $this->config['base_path'];
+
+        return $path;
     }
 
     /**
@@ -47,6 +49,9 @@ class BonesConstructor implements BonesConstructorInterface
      */
     public function getPublicPath(): string
     {
-        return $this->config['public_path'];
+        /** @var string $path */
+        $path = $this->config['public_path'];
+
+        return $path;
     }
 }

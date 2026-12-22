@@ -8,6 +8,7 @@ use Bayfront\Bones\Exceptions\UndefinedConstantException;
 class Constants
 {
 
+    /** @var array<string, mixed> */
     protected static array $constants = [];
 
     /**
@@ -26,7 +27,7 @@ class Constants
      * Define constant.
      *
      * @param string $key
-     * @param $value
+     * @param mixed $value
      * @return void
      * @throws ConstantAlreadyDefinedException
      */
@@ -64,7 +65,7 @@ class Constants
     /**
      * Return all defined constants.
      *
-     * @return array
+     * @return array<string, mixed>
      */
 
     public static function getAll(): array

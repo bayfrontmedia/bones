@@ -6,6 +6,7 @@ use Bayfront\Bones\Application\Utilities\App;
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use SplFileInfo;
 
 /**
  * Discovers app classes (console commands, events and filters) by scanning
@@ -49,7 +50,10 @@ class ClassDiscovery
      */
     public static function getAppNamespace(): string
     {
-        return rtrim((string)App::getConfig('app.namespace', 'App\\'), '\\') . '\\';
+        /** @var string|null $namespace */
+        $namespace = App::getConfig('app.namespace', 'App\\');
+
+        return rtrim((string)$namespace, '\\') . '\\';
     }
 
     /**
@@ -94,6 +98,8 @@ class ClassDiscovery
         $classes = [];
 
         $list = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+
+        /** @var SplFileInfo $item */
 
         foreach ($list as $item) {
 

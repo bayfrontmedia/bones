@@ -23,6 +23,13 @@ use Whoops\Run;
 abstract class ExceptionHandler
 {
 
+    /**
+     * Get array of data describing the exception.
+     *
+     * @param Response $response
+     * @param Throwable $e
+     * @return array<string, mixed>
+     */
     protected function getDataArray(Response $response, Throwable $e): array
     {
 
@@ -79,7 +86,7 @@ abstract class ExceptionHandler
 
             $data['meta']['bones'] = [
                 'version' => App::getBonesVersion(),
-                'debug' => (App::isDebug()) ? 'true' : 'false',
+                'debug' => 'true',
                 'environment' => App::environment(),
                 'elapsed_secs' => App::getElapsedTime()
             ];
@@ -93,17 +100,16 @@ abstract class ExceptionHandler
     /**
      * Create response body.
      *
-     * @param $data
-     *
+     * @param array<mixed> $data
      * @return string
      */
-
     protected function bodyAsText($data): string
     {
 
         // Escape exception messages
 
         $e = function (mixed $value): string {
+            /** @var scalar|null $value */
             return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         };
 
@@ -171,9 +177,15 @@ abstract class ExceptionHandler
 
                 $handler = new PrettyPageHandler;
 
-                $handler->addDataTable('Error', Arr::get($data, 'error', []));
+                /** @var array<mixed> $error_data */
+                $error_data = Arr::get($data, 'error', []);
 
-                $handler->addDataTable('Bones', Arr::get($data, 'meta.bones', []));
+                /** @var array<mixed> $bones_data */
+                $bones_data = Arr::get($data, 'meta.bones', []);
+
+                $handler->addDataTable('Error', $error_data);
+
+                $handler->addDataTable('Bones', $bones_data);
 
                 $handler->setPageTitle('Error: ' . $e->getMessage());
 
@@ -187,15 +199,24 @@ abstract class ExceptionHandler
 
                 // Attempt to route to controller
 
-                $class_name = rtrim((string)App::getConfig('app.namespace', 'App\\'), '\\') . '\Controllers\Errors';
+                /** @var string|null $app_namespace */
+                $app_namespace = App::getConfig('app.namespace', 'App\\');
 
-                if (App::getConfig('router.class_namespace')) { // Router is installed - use its namespace
+                $class_name = rtrim((string)$app_namespace, '\\') . '\Controllers\Errors';
 
-                    $class_name = App::getConfig('router.class_namespace') . '\Errors';
+                /** @var string|null $router_namespace */
+                $router_namespace = App::getConfig('router.class_namespace');
+
+                if ($router_namespace) { // Router is installed - use its namespace
+
+                    $class_name = $router_namespace . '\Errors';
 
                 }
 
-                $method = 'error' . Arr::get($data, 'error.status');
+                /** @var string $status */
+                $status = Arr::get($data, 'error.status');
+
+                $method = 'error' . $status;
 
                 if (method_exists($class_name, $method)) {
 

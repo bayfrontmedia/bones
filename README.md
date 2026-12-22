@@ -6,6 +6,7 @@ A PHP framework used to build web apps using the MVC (model-view-controller) des
 - [Author](#author)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Tests](#tests)
 - [Documentation](#documentation)
 
 ## License
@@ -21,8 +22,8 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## Requirements
 
-* PHP `^8.0`
-* JSON PHP extension
+- PHP `^8.2` (Tested up to `8.5`)
+- JSON PHP extension
 
 ## Installation
 
@@ -42,6 +43,14 @@ using the Bones framework.
 
 [Bones Web](https://github.com/bayfrontmedia/bones-web) is a starter kit to begin building a web application
 with [Tailwind](https://tailwindcss.com/) using the Bones framework.
+
+## Tests
+
+```shell
+composer install
+composer test
+composer analyse
+```
 
 ## Documentation
 

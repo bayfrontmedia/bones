@@ -55,20 +55,25 @@ class MigrationList extends Command
             return Command::FAILURE;
         }
 
-        $db = (string)$input->getOption('db');
+        /** @var string|null $db */
+        $db = $input->getOption('db');
+        $db = (string)$db;
 
         if ($db !== '') {
             $this->db->useConnection($db);
         }
 
         try {
+            /** @var array<array{id: int, name: string, batch: int}> $return */
             $return = $this->db->select("SELECT id, name, batch FROM $migrations_table ORDER BY batch, name");
         } catch (Exception) {
             $output->writeln('<info>No migrations found: Valid migrations table does not exist.</info>');
             return Command::SUCCESS;
         }
 
-        $sort = strtolower((string)$input->getOption('sort'));
+        /** @var string|null $sort */
+        $sort = $input->getOption('sort');
+        $sort = strtolower((string)$sort);
 
         if ($sort == 'id') {
             $return = Arr::multisort($return, 'id');
@@ -79,7 +84,7 @@ class MigrationList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {

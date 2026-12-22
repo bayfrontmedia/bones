@@ -61,6 +61,9 @@ php bones cache:save --config --commands --events --filters
 
 # List contents of the service container
 php bones container:list
+
+# Contents can be sorted by "alias" or "id" (default)
+php bones container:list --sort=alias
 # Return as JSON
 php bones container:list --json
 
@@ -75,8 +78,8 @@ php bones event:list --json
 
 # List all filter subscriptions
 php bones filter:list
-# Subscriptions can be returned for specific values
-php bones filter:list --value=router.parameters
+# Subscriptions can be returned for specific filters
+php bones filter:list --filter=router.parameters
 # Subscriptions can be sorted by "filter", "priority", or "subscription" (default)
 php bones filter:list --sort=filter
 # Return as JSON
@@ -182,7 +185,7 @@ This should only be done in a production environment, where custom commands will
 
 Commands can be cached with the `php bones cache:save --commands` console command.
 
-For more information, the command line documentation above.
+For more information, see the command line documentation above.
 
 ## Long-running commands
 

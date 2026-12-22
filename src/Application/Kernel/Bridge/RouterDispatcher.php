@@ -14,7 +14,6 @@ use Bayfront\Container\NotFoundException;
 use Bayfront\HttpResponse\InvalidStatusCodeException;
 use Bayfront\HttpResponse\Response;
 use Bayfront\RouteIt\DispatchException;
-use ReflectionMethod;
 use Throwable;
 
 /**
@@ -27,8 +26,16 @@ class RouterDispatcher
     protected FilterService $filters;
     protected EventService $events;
     protected Response $response;
+    /** @var array<mixed> */
     protected array $route;
 
+    /**
+     * @param Container $container
+     * @param EventService $events
+     * @param FilterService $filters
+     * @param Response $response
+     * @param array<mixed> $route
+     */
     public function __construct(Container $container, EventService $events, FilterService $filters, Response $response, array $route)
     {
         $this->container = $container;
@@ -47,28 +54,6 @@ class RouterDispatcher
     protected function safeInclude(string $file): void
     {
         include($file);
-    }
-
-    /**
-     * Does class exist with a public method (or __call) which can be dispatched to?
-     *
-     * @param string $class_name
-     * @param string $method
-     * @return bool
-     */
-    protected function isDispatchableMethod(string $class_name, string $method): bool
-    {
-
-        if (!class_exists($class_name)) {
-            return false;
-        }
-
-        if (method_exists($class_name, $method)) {
-            return (new ReflectionMethod($class_name, $method))->isPublic();
-        }
-
-        return method_exists($class_name, '__call');
-
     }
 
     /**
@@ -98,7 +83,13 @@ class RouterDispatcher
 
             // Sends the response and exits (bones.end is executed on shutdown)
 
-            $this->response->redirect(Arr::get($route, 'destination', ''), Arr::get($route, 'status', 302));
+            /** @var string $url */
+            $url = Arr::get($route, 'destination', '');
+
+            /** @var int $status */
+            $status = Arr::get($route, 'status', 302);
+
+            $this->response->redirect($url, $status);
 
         }
 
@@ -116,7 +107,7 @@ class RouterDispatcher
      * The status is set before dispatching, so it can be overridden by the destination
      * or by an app.dispatch event subscription.
      *
-     * @param array $route
+     * @param array<mixed> $route
      * @return mixed
      * @throws ContainerException
      * @throws InvalidStatusCodeException
@@ -127,11 +118,15 @@ class RouterDispatcher
     protected function dispatchFallback(array $route): mixed
     {
 
-        $status = (int)Arr::get($route, 'status', 404);
+        /** @var int $status */
+        $status = Arr::get($route, 'status', 404);
         $previous_status = $this->response->getStatusCode()['code'];
 
         $this->response->setStatusCode($status);
-        http_response_code($status); // The destination may output without using the response
+
+        if (!headers_sent()) {
+            http_response_code($status); // The destination may output without using the response
+        }
 
         try {
 
@@ -161,7 +156,7 @@ class RouterDispatcher
     /**
      * Dispatch to the route destination.
      *
-     * @param array $route
+     * @param array<mixed> $route
      * @return mixed
      * @throws ContainerException
      * @throws NotFoundException
@@ -174,21 +169,24 @@ class RouterDispatcher
 
             // ------------------------- Dispatch -------------------------
 
+            $destination = Arr::get($route, 'destination');
+
             // Callable
 
-            if (is_callable(Arr::get($route, 'destination'))) {
+            if (is_callable($destination)) {
 
                 $this->events->doEvent('app.dispatch', $route);
 
-                return call_user_func(Arr::get($route, 'destination', ''), $this->filters->doFilter('router.parameters', Arr::get($route, 'params', [])));
+                return call_user_func($destination, $this->filters->doFilter('router.parameters', Arr::get($route, 'params', [])));
 
             }
 
             // Array - is_callable returns false when class has a constructor
 
-            if (is_array(Arr::get($route, 'destination'))) {
+            if (is_array($destination)) {
 
-                $dest = Arr::get($route, 'destination');
+                /** @var array{0?: string, 1?: string} $dest */
+                $dest = $destination;
 
                 if (isset($dest[0]) && isset($dest[1]) && method_exists($dest[0], $dest[1])) {
 
@@ -207,13 +205,16 @@ class RouterDispatcher
 
             // File
 
-            if (!is_string(Arr::get($route, 'destination'))) {
+            if (!is_string($destination)) {
                 throw new ServiceException('Router unable to dispatch: invalid destination');
             }
 
-            if (str_starts_with(Arr::get($route, 'destination', ''), '@')) {
+            if (str_starts_with($destination, '@')) {
 
-                $file = App::getConfig('router.files_root_path') . '/' . ltrim(Arr::get($route, 'destination', ''), '@');
+                /** @var string|null $files_root_path */
+                $files_root_path = App::getConfig('router.files_root_path');
+
+                $file = $files_root_path . '/' . ltrim($destination, '@');
 
                 if (is_file($file)) {
 
@@ -231,14 +232,22 @@ class RouterDispatcher
 
             // Class:method
 
-            $loc = explode(':', Arr::get($route, 'destination', ''), 2);
+            $loc = explode(':', $destination, 2);
 
             if (isset($loc[1])) { // Dispatch to Class:method
 
-                $class_namespace = rtrim((string)App::getConfig('router.class_namespace', ''), '\\');
+                /** @var string|null $class_namespace */
+                $class_namespace = App::getConfig('router.class_namespace', '');
+                $class_namespace = rtrim((string)$class_namespace, '\\');
+
+                /*
+                 * A class which exists in a namespace that only shares a prefix
+                 * (e.g. App\ControllersV2) is already fully namespaced.
+                 */
 
                 if ($class_namespace == ''
-                    || str_starts_with(ltrim($loc[0], '\\'), $class_namespace . '\\')) {
+                    || str_starts_with(ltrim($loc[0], '\\'), $class_namespace . '\\')
+                    || (str_starts_with($loc[0], $class_namespace) && class_exists($loc[0]))) {
 
                     $class_name = $loc[0];
 
@@ -249,10 +258,6 @@ class RouterDispatcher
                 }
 
                 $method = $loc[1];
-
-                if (!$this->isDispatchableMethod($class_name, $method)) {
-                    throw new ServiceException('Router unable to dispatch: class method does not exist or is not public (' . $class_name . ':' . $method . ')');
-                }
 
                 $controller = $this->container->make($class_name);
 

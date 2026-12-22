@@ -50,6 +50,7 @@ class CacheList extends Command
 
         $return = [];
 
+        /** @var array<string> $return_types */
         $return_types = $input->getOption('type');
 
         if (is_file(App::storagePath('/bones/cache/config'))) {
@@ -140,7 +141,7 @@ class CacheList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {

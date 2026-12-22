@@ -22,8 +22,8 @@ This event is not executed for:
 
 ## Exception handler
 
-You can customize how exceptions will be handled by creating a `Handler` class in the `/app/Exceptions/Handler`
-directory which can extend `Bayfront\Bones\Abstracts\ExceptionHandler` (if you also want Bones to handle the exception)
+You can customize how exceptions will be handled by creating a `Handler` class in the `/app/Exceptions`
+directory, which can extend `Bayfront\Bones\Abstracts\ExceptionHandler` (if you also want Bones to handle the exception)
 and must implement `Bayfront\Bones\Interfaces\ExceptionHandlerInterface`.
 
 The `respond` method allows you to customize how the application responds to the exception.

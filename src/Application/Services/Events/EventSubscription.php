@@ -5,6 +5,7 @@ namespace Bayfront\Bones\Application\Services\Events;
 class EventSubscription {
 
     protected string $event_name;
+    /** @var callable */
     protected $function;
     protected int $priority;
 

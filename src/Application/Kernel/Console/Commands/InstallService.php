@@ -4,7 +4,6 @@ namespace Bayfront\Bones\Application\Kernel\Console\Commands;
 
 use Bayfront\Bones\Application\Kernel\Console\ConsoleUtilities;
 use Bayfront\Bones\Application\Utilities\App;
-use Bayfront\Bones\Application\Utilities\Constants;
 use Bayfront\Bones\Exceptions\ConsoleException;
 use Bayfront\Bones\Exceptions\FileAlreadyExistsException;
 use Bayfront\Bones\Exceptions\UnableToCopyException;
@@ -57,7 +56,7 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/db/config/database.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/db/config/database.php';
 
                 $dest_file = App::configPath('/database.php');
 
@@ -107,7 +106,7 @@ class InstallService extends Command
 
             } else {
 
-                $env_db_contents = file_get_contents(Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/db/.env.example');
+                $env_db_contents = file_get_contents(ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/db/.env.example');
 
                 if (!is_string($env_db_contents) || file_put_contents(App::basePath('/.env'), $env_db_contents, FILE_APPEND) === false) {
 
@@ -143,7 +142,7 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/router/config/router.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/router/config/router.php';
 
                 $dest_file = App::configPath('/router.php');
 
@@ -184,7 +183,7 @@ class InstallService extends Command
 
             } else {
 
-                $env_router_contents = file_get_contents(Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/router/.env.example');
+                $env_router_contents = file_get_contents(ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/router/.env.example');
 
                 if (!is_string($env_router_contents) || file_put_contents(App::basePath('/.env'), $env_router_contents, FILE_APPEND) === false) {
 
@@ -204,16 +203,16 @@ class InstallService extends Command
 
             ConsoleUtilities::msgInstalling($name, $output);
 
-            $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/router/app/Events/RouterEvents.php';
+            $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/router/app/Events/RouterEvents.php';
 
-            $dest_file = App::basePath('/' . strtolower(rtrim(App::getConfig('app.namespace'), '\\')) . '/Events/RouterEvents.php');
+            $dest_file = App::basePath('/' . strtolower(ConsoleUtilities::getAppNamespace()) . '/Events/RouterEvents.php');
 
             try {
 
                 ConsoleUtilities::copyFile($src_file, $dest_file);
 
                 ConsoleUtilities::replaceFileContents($dest_file, [
-                    '_namespace_' => rtrim(App::getConfig('app.namespace'), '\\'),
+                    '_namespace_' => ConsoleUtilities::getAppNamespace(),
                     '_bones_version_' => App::getBonesVersion()
                 ]);
 
@@ -233,16 +232,16 @@ class InstallService extends Command
 
             ConsoleUtilities::msgInstalling($name, $output);
 
-            $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/router/app/Controllers/HomeController.php';
+            $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/router/app/Controllers/HomeController.php';
 
-            $dest_file = App::basePath('/' . strtolower(rtrim(App::getConfig('app.namespace'), '\\')) . '/Controllers/HomeController.php');
+            $dest_file = App::basePath('/' . strtolower(ConsoleUtilities::getAppNamespace()) . '/Controllers/HomeController.php');
 
             try {
 
                 ConsoleUtilities::copyFile($src_file, $dest_file);
 
                 ConsoleUtilities::replaceFileContents($dest_file, [
-                    '_namespace_' => rtrim(App::getConfig('app.namespace'), '\\'),
+                    '_namespace_' => ConsoleUtilities::getAppNamespace(),
                     '_bones_version_' => App::getBonesVersion()
                 ]);
 
@@ -274,7 +273,7 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/scheduler/config/scheduler.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/scheduler/config/scheduler.php';
 
                 $dest_file = App::configPath('/scheduler.php');
 
@@ -294,14 +293,14 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/scheduler/app/Events/ScheduledJobs.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/scheduler/app/Events/ScheduledJobs.php';
 
-                $dest_file = App::basePath('/' . strtolower(rtrim(App::getConfig('app.namespace'), '\\')) . '/Events') . '/ScheduledJobs.php';
+                $dest_file = App::basePath('/' . strtolower(ConsoleUtilities::getAppNamespace()) . '/Events') . '/ScheduledJobs.php';
 
                 ConsoleUtilities::copyFile($src_file, $dest_file);
 
                 ConsoleUtilities::replaceFileContents($dest_file, [
-                    '_namespace_' => rtrim(App::getConfig('app.namespace'), '\\'),
+                    '_namespace_' => ConsoleUtilities::getAppNamespace(),
                     '_bones_version_' => App::getBonesVersion()
                 ]);
 
@@ -333,7 +332,7 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/veil/config/veil.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/veil/config/veil.php';
 
                 $dest_file = App::configPath('/veil.php');
 
@@ -353,7 +352,7 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/veil/resources/views/examples/layouts/partials/footer.veil.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/veil/resources/views/examples/layouts/partials/footer.veil.php';
 
                 $dest_file = App::resourcesPath('/views/examples/layouts/partials/footer.veil.php');
 
@@ -373,7 +372,7 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/veil/resources/views/examples/layouts/partials/head.veil.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/veil/resources/views/examples/layouts/partials/head.veil.php';
 
                 $dest_file = App::resourcesPath('/views/examples/layouts/partials/head.veil.php');
 
@@ -393,7 +392,7 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/veil/resources/views/examples/layouts/container.veil.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/veil/resources/views/examples/layouts/container.veil.php';
 
                 $dest_file = App::resourcesPath('/views/examples/layouts/container.veil.php');
 
@@ -413,7 +412,7 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/veil/resources/views/examples/pages/home.veil.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/veil/resources/views/examples/pages/home.veil.php';
 
                 $dest_file = App::resourcesPath('/views/examples/pages/home.veil.php');
 
@@ -433,14 +432,14 @@ class InstallService extends Command
 
                 ConsoleUtilities::msgInstalling($name, $output);
 
-                $src_file = Constants::get('BONES_RESOURCES_PATH') . '/cli/templates/install/service/veil/app/Controllers/VeilController.php';
+                $src_file = ConsoleUtilities::getResourcesPath() . '/cli/templates/install/service/veil/app/Controllers/VeilController.php';
 
-                $dest_file = App::basePath('/' . strtolower(rtrim(App::getConfig('app.namespace'), '\\')) . '/Controllers') . '/VeilController.php';
+                $dest_file = App::basePath('/' . strtolower(ConsoleUtilities::getAppNamespace()) . '/Controllers') . '/VeilController.php';
 
                 ConsoleUtilities::copyFile($src_file, $dest_file);
 
                 ConsoleUtilities::replaceFileContents($dest_file, [
-                    '_namespace_' => rtrim(App::getConfig('app.namespace'), '\\'),
+                    '_namespace_' => ConsoleUtilities::getAppNamespace(),
                     '_bones_version_' => App::getBonesVersion()
                 ]);
 

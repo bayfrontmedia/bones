@@ -19,7 +19,7 @@ class FilterService
     /**
      * Return an array of all filter subscriptions.
      *
-     * @return array
+     * @return array<mixed>
      */
     public function getSubscriptions(): array
     {
@@ -36,6 +36,7 @@ class FilterService
     public function addSubscriptions(FilterSubscriberInterface $subscriber): void
     {
 
+        /** @var array<mixed> $subscriptions */
         $subscriptions = $subscriber->getSubscriptions();
 
         foreach ($subscriptions as $subscription) {
@@ -58,7 +59,7 @@ class FilterService
      * Execute all subscriptions for a filter in order of priority.
      *
      * @param string $name
-     * @param $value
+     * @param mixed $value
      * @return mixed
      */
     public function doFilter(string $name, $value): mixed

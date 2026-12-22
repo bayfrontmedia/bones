@@ -48,6 +48,7 @@ class Down extends Command
 
         $json = [];
 
+        /** @var string|null $allow */
         $allow = $input->getOption('allow');
 
         if ($allow) {

@@ -45,6 +45,11 @@ class InstallKey extends Command
 
             $dest_file = App::basePath('/.env');
 
+            if (!is_file($dest_file) || !is_readable($dest_file)) {
+                ConsoleUtilities::msgFailedToWrite($name, $output);
+                return Command::FAILURE;
+            }
+
             ConsoleUtilities::replaceFileContents($dest_file, [
                 'SECURE_APP_KEY' => $key
             ]);

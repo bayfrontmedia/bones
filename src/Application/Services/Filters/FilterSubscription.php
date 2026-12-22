@@ -5,6 +5,7 @@ namespace Bayfront\Bones\Application\Services\Filters;
 class FilterSubscription {
 
     protected string $filter_name;
+    /** @var callable */
     protected $function;
     protected int $priority;
 

@@ -71,7 +71,9 @@ class ContainerList extends Command
 
         }
 
-        $sort = strtolower((string)$input->getOption('sort'));
+        /** @var string|null $sort */
+        $sort = $input->getOption('sort');
+        $sort = strtolower((string)$sort);
 
         if ($sort == 'alias') {
             $return = Arr::multisort($return, 'alias');
@@ -82,7 +84,7 @@ class ContainerList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {
