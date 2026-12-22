@@ -2,6 +2,8 @@
 
 namespace Bayfront\Bones\Interfaces;
 
+use Bayfront\Bones\Application\Services\Events\EventSubscription;
+
 interface EventSubscriberInterface
 {
 
@@ -12,9 +14,8 @@ interface EventSubscriberInterface
      *   new EventSubscription('event.name', [$this, 'methodName'], 10),
      * ]
      *
-     * @return array
+     * @return array<EventSubscription>
      */
-
     public function getSubscriptions(): array;
 
 }

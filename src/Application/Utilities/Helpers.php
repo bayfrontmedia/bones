@@ -11,7 +11,7 @@ class Helpers
      * See: https://laravel.com/docs/11.x/helpers#method-class-uses-recursive
      *
      * @param object|string $class
-     * @return array
+     * @return array<string, string>
      */
     public static function classUses(object|string $class): array
     {
@@ -36,7 +36,7 @@ class Helpers
      * See: https://laravel.com/docs/11.x/helpers#method-trait-uses-recursive
      *
      * @param object|string $trait
-     * @return array
+     * @return array<string, string>
      */
     public static function traitUses(object|string $trait): array
     {

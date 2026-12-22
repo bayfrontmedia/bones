@@ -105,6 +105,8 @@ Bones utilizes the following filters:
 
 - `about.bones` - Merge an array of data to that which is returned with the `php bones about:bones` [console command](../usage/console.md). 
 Default array keys used by Bones cannot be overwritten.
+- `bones.migrations` - Add [database migrations](db.md#migrations) to the array of `MigrationInterface` instances used by the `php bones migrate:up` and `php bones migrate:down` [console commands](../usage/console.md).
+- `router.parameters` - Filter the parameters passed to the route destination when dispatched by [the router](router.md).
 
 ## Console commands
 

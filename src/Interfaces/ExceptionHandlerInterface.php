@@ -16,7 +16,6 @@ interface ExceptionHandlerInterface
      *
      * @return void
      */
-
     public function respond(Response $response, Throwable $e): void;
 
 }

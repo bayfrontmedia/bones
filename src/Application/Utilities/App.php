@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpUnused */
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
+
+/** @noinspection PhpUnused */
 
 namespace Bayfront\Bones\Application\Utilities;
 
@@ -10,17 +12,18 @@ use Bayfront\Bones\Exceptions\UndefinedConstantException;
 use Bayfront\Container\Container;
 use Bayfront\Container\ContainerException;
 use Bayfront\Container\NotFoundException;
+use Bayfront\Encryptor\Encryptor;
 use Bayfront\HttpResponse\InvalidStatusCodeException;
 use Bayfront\HttpResponse\Response;
 use Exception;
+use Throwable;
 
 class App
 {
 
-    /**
+    /*
      * These constants can be used to check against the environment().
      */
-
     public const ENV_DEV = 'dev';
     public const ENV_STAGING = 'staging';
     public const ENV_QA = 'qa';
@@ -31,10 +34,12 @@ class App
      *
      * @return string
      */
-
     public static function environment(): string
     {
-        return self::getConfig('app.environment', '');
+        /** @var string $environment */
+        $environment = self::getConfig('app.environment', '');
+
+        return $environment;
     }
 
     /**
@@ -42,16 +47,14 @@ class App
      *
      * @return bool
      */
-
     public static function isDebug(): bool
     {
-        return filter_var(self::getConfig('app.debug', true), FILTER_VALIDATE_BOOLEAN);
+        return filter_var(self::getConfig('app.debug', false), FILTER_VALIDATE_BOOLEAN);
     }
 
-    /**
+    /*
      * These constants can be used to check against the interface.
      */
-
     public const INTERFACE_CLI = 'CLI';
     public const INTERFACE_HTTP = 'HTTP';
 
@@ -60,11 +63,13 @@ class App
      *
      * @return string
      */
-
     public static function getInterface(): string
     {
         try {
-            return Constants::get('APP_INTERFACE');
+            /** @var string $interface */
+            $interface = Constants::get('APP_INTERFACE');
+
+            return $interface;
         } catch (UndefinedConstantException) {
             return '';
         }
@@ -78,11 +83,10 @@ class App
      * NOTE: This method should rarely be used outside a config file.
      *
      * @param string $key
-     * @param $default (Default value to return if not existing)
+     * @param mixed $default (Default value to return if not existing)
      * @return mixed
      */
-
-    public static function getEnv(string $key, $default = null): mixed
+    public static function getEnv(string $key, mixed $default = null): mixed
     {
 
         if (isset($_ENV[$key])) {
@@ -108,14 +112,66 @@ class App
      * @param string $key
      * @return bool
      */
-
     public static function envHas(string $key): bool
     {
         return isset($_ENV[$key]);
     }
 
     protected static bool $config_cached = false; // Are config values from cache?
+    /** @var array<mixed> */
     protected static array $config = []; // Config values
+    protected static bool $config_cache_checked = false; // Has an attempt been made to read the config cache?
+
+    /**
+     * Read and decrypt the config cache.
+     *
+     * Returns NULL if the cache does not exist or is unable to be read.
+     * If the encryptor is not yet available, the cache will be checked again
+     * on a later call.
+     *
+     * @return array<mixed>|null
+     */
+    protected static function readConfigCache(): ?array
+    {
+
+        $file = self::storagePath('/bones/cache/config');
+
+        if ($file === '') { // Storage path not yet defined- check again later
+            return null;
+        }
+
+        if (!is_file($file)) {
+            self::$config_cache_checked = true;
+            return null;
+        }
+
+        try {
+
+            if (!self::has(Encryptor::class)) {
+                return null; // Encryptor not yet available- check again later
+            }
+
+            self::$config_cache_checked = true;
+
+            $contents = @file_get_contents($file);
+
+            if (!is_string($contents)) {
+                return null;
+            }
+
+            /** @var Encryptor $encryptor */
+            $encryptor = self::get(Encryptor::class);
+
+            $decoded = json_decode($encryptor->decryptString($contents), true);
+
+            return is_array($decoded) ? $decoded : null;
+
+        } catch (Throwable) { // Fall back to config files
+            self::$config_cache_checked = true;
+            return null;
+        }
+
+    }
 
     /**
      * Returns value from a configuration array key using dot notation,
@@ -123,32 +179,21 @@ class App
      *
      * These values may be cached.
      *
-     * @param $key string (Key to retrieve in dot notation)
-     * @param $default mixed|null (Default value to return if not existing)
-     *
+     * @param string $key (Key to retrieve in dot notation)
+     * @param mixed $default (Default value to return if not existing)
      * @return mixed
      */
-
     public static function getConfig(string $key, mixed $default = null): mixed
     {
 
         if (self::$config_cached === false
-            && empty(self::$config)
-            && is_file(self::storagePath('/bones/cache/config'))) { // Check for cache
+            && self::$config_cache_checked === false) { // Check for cache
 
-            try {
+            $decoded = self::readConfigCache();
 
-                $encryptor = self::get('Bayfront\Encryptor\Encryptor');
-
+            if ($decoded !== null) {
                 self::$config_cached = true;
-                $decoded = json_decode($encryptor->decryptString(file_get_contents(self::storagePath('/bones/cache/config'))), true);
-                self::$config = is_array($decoded) ? $decoded : [];
-
-            } catch (Exception) { // Fail silently
-
-                self::$config_cached = true;
-                self::$config = [];
-
+                self::$config = $decoded;
             }
 
         }
@@ -157,7 +202,10 @@ class App
             return Arr::get(self::$config, $key, $default);
         }
 
-        // Config not cached...
+        /*
+         * Config not cached, or the cache is unable to be read
+         * (e.g. invalid key or corrupt file): load from config files.
+         */
 
         if (!Arr::has(self::$config, $key)) { // If value does not exist on config array
 
@@ -199,11 +247,13 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function basePath(string $path = ''): string
     {
         try {
-            return Constants::get('APP_BASE_PATH') . '/' . ltrim($path, '/');
+            /** @var string $base */
+            $base = Constants::get('APP_BASE_PATH');
+
+            return $base . '/' . ltrim($path, '/');
         } catch (UndefinedConstantException) {
             return '';
         }
@@ -215,11 +265,13 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function publicPath(string $path = ''): string
     {
         try {
-            return Constants::get('APP_PUBLIC_PATH') . '/' . ltrim($path, '/');
+            /** @var string $base */
+            $base = Constants::get('APP_PUBLIC_PATH');
+
+            return $base . '/' . ltrim($path, '/');
         } catch (UndefinedConstantException) {
             return '';
         }
@@ -231,11 +283,13 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function configPath(string $path = ''): string
     {
         try {
-            return Constants::get('APP_CONFIG_PATH') . '/' . ltrim($path, '/');
+            /** @var string $base */
+            $base = Constants::get('APP_CONFIG_PATH');
+
+            return $base . '/' . ltrim($path, '/');
         } catch (UndefinedConstantException) {
             return '';
         }
@@ -247,11 +301,13 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function resourcesPath(string $path = ''): string
     {
         try {
-            return Constants::get('APP_RESOURCES_PATH') . '/' . ltrim($path, '/');
+            /** @var string $base */
+            $base = Constants::get('APP_RESOURCES_PATH');
+
+            return $base . '/' . ltrim($path, '/');
         } catch (UndefinedConstantException) {
             return '';
         }
@@ -263,11 +319,13 @@ class App
      * @param string $path
      * @return string
      */
-
     public static function storagePath(string $path = ''): string
     {
         try {
-            return Constants::get('APP_STORAGE_PATH') . '/' . ltrim($path, '/');
+            /** @var string $base */
+            $base = Constants::get('APP_STORAGE_PATH');
+
+            return $base . '/' . ltrim($path, '/');
         } catch (UndefinedConstantException) {
             return '';
         }
@@ -277,12 +335,10 @@ class App
      * Create a cryptographically secure key of random bytes.
      *
      * @param int $characters (Number of characters of binary data)
-     *
+     * @phpstan-param int<1, max> $characters
      * @return string
-     *
      * @throws Exception
      */
-
     public static function createKey(int $characters = 32): string
     {
         return bin2hex(random_bytes($characters));
@@ -313,14 +369,16 @@ class App
      * @param string $key (User-specific secret/salt)
      * @param string $algo (Any valid hash algorithm)
      * @param string $password_algo (Any valid password algorithm constant)
-     * @param array $options (Any valid algorithm constant options)
-     *
+     * @param array<mixed> $options (Any valid algorithm constant options)
      * @return string (Hashed password)
      */
     public static function createPasswordHash(string $data, string $key, string $algo = 'sha256', string $password_algo = PASSWORD_DEFAULT, array $options = []): string
     {
 
-        $key = hash_hmac($algo, $key, App::getConfig('app.key', '')); // Database & server supplied
+        /** @var string $app_key */
+        $app_key = App::getConfig('app.key', '');
+
+        $key = hash_hmac($algo, $key, $app_key); // Database & server supplied
 
         $key = hash_hmac($algo, $key, $data); // User supplied
 
@@ -333,14 +391,17 @@ class App
      *
      * @param string $data (Plaintext input/password)
      * @param string $key (User-specific secret/salt)
-     * @param string $hashed_password
+     * @param string $hashed_password (Password hash created with createPasswordHash)
      * @param string $algo (Any valid hash algorithm)
      * @return bool
      */
     public static function isPasswordHashValid(string $data, string $key, string $hashed_password, string $algo = 'sha256'): bool
     {
 
-        $key = hash_hmac($algo, $key, App::getConfig('app.key', '')); // Database & server supplied
+        /** @var string $app_key */
+        $app_key = App::getConfig('app.key', '');
+
+        $key = hash_hmac($algo, $key, $app_key); // Database & server supplied
 
         $key = hash_hmac($algo, $key, $data); // User supplied
 
@@ -355,7 +416,6 @@ class App
      * @param int $decimals
      * @return string
      */
-
     public static function getElapsedTime(float $timestamp = 0, int $decimals = 3): string
     {
         if ($timestamp == 0) {
@@ -363,6 +423,7 @@ class App
         }
 
         try {
+            /** @var float $start */
             $start = Constants::get('BONES_START');
         } catch (UndefinedConstantException) {
             $start = microtime(true);
@@ -376,11 +437,13 @@ class App
      *
      * @return string
      */
-
     public static function getBonesVersion(): string
     {
         try {
-            return Constants::get('BONES_VERSION');
+            /** @var string $version */
+            $version = Constants::get('BONES_VERSION');
+
+            return $version;
         } catch (UndefinedConstantException) {
             return '';
         }
@@ -391,7 +454,6 @@ class App
      *
      * @return Container
      */
-
     public static function getContainer(): Container
     {
         return Bones::$container;
@@ -404,11 +466,10 @@ class App
      *
      * @param string $id
      * @param mixed $value
-     * @param bool $overwrite
+     * @param bool $overwrite (If false, a ContainerException is thrown if an entry with the same ID already exists)
      * @return void
      * @throws ContainerException
      */
-
     public static function set(string $id, mixed $value, bool $overwrite = false): void
     {
         self::getContainer()->set($id, $value, $overwrite);
@@ -417,11 +478,10 @@ class App
     /**
      * Get an entry from the container by its ID or alias.
      *
-     * @param string $id
+     * @param string $id (ID or alias)
      * @return mixed
      * @throws NotFoundException
      */
-
     public static function get(string $id): mixed
     {
         return self::getContainer()->get($id);
@@ -432,12 +492,11 @@ class App
      * automatically injecting dependencies which exist in the container.
      *
      * @param string $class (Fully namespaced class name)
-     * @param array $params (Additional parameters to pass to the class constructor)
+     * @param array<mixed> $params (Additional parameters to pass to the class constructor)
      * @return mixed
      * @throws ContainerException
      * @throws NotFoundException
      */
-
     public static function make(string $class, array $params = []): mixed
     {
         return self::getContainer()->make($class, $params);
@@ -447,10 +506,9 @@ class App
      * Does entry or alias exist in the container?
      * (ie: Can an entry be resolved using get() with this ID?)
      *
-     * @param string $id
+     * @param string $id (ID or alias)
      * @return bool
      */
-
     public static function has(string $id): bool
     {
         return self::getContainer()->has($id);
@@ -463,21 +521,19 @@ class App
      *
      * @param int $status_code (HTTP status code for response)
      * @param string $message (Response message)
-     * @param array $headers (Key/value pairs of headers to be sent with the response)
+     * @param array<string, float|int|string> $headers (Key/value pairs of headers to be sent with the response)
      * @param int $code (Code to send with the thrown exception)
      * @return void
      * @return never-return
      * @throws HttpException
      * @throws InvalidArgumentException
      */
-
     public static function abort(int $status_code, string $message = '', array $headers = [], int $code = 0): void
     {
 
-        /** @var Response $response */
-
         try {
-            $response = self::getContainer()->get('Bayfront\HttpResponse\Response');
+            /** @var Response $response */
+            $response = self::getContainer()->get(Response::class);
             $response->setStatusCode($status_code)->setHeaders($headers);
         } catch (NotFoundException|InvalidStatusCodeException) {
             throw new InvalidArgumentException('Unable to abort: invalid status code or response not found');
@@ -498,7 +554,7 @@ class App
      */
     public static function isDown(): bool
     {
-        return file_exists(App::storagePath('/bones/down.json'));
+        return is_file(self::storagePath('/bones/down.json'));
     }
 
 }

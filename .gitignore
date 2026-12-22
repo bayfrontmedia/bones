@@ -16,7 +16,9 @@ _local
 
 /node_modules
 /vendor
-#composer.lock
+composer.lock
+.phpunit.cache/
+.phpunit.result.cache
 
 # IDE's
 

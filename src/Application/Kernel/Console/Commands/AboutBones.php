@@ -25,7 +25,6 @@ class AboutBones extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -41,9 +40,11 @@ class AboutBones extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+
+        /** @var array<string, mixed> $filtered */
+        $filtered = $this->filters->doFilter('about.bones', []);
 
         $about = array_merge([
             'Bones version' => App::getBonesVersion(),
@@ -58,10 +59,10 @@ class AboutBones extends Command
             'Cached commands' => is_file(App::storagePath('/bones/cache/commands.json')) ? 'True' : 'False',
             'Cached events' => is_file(App::storagePath('/bones/cache/events.json')) ? 'True' : 'False',
             'Cached filters' => is_file(App::storagePath('/bones/cache/filters.json')) ? 'True' : 'False'
-        ], $this->filters->doFilter('about.bones', []));
+        ], $filtered);
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($about));
+            $output->writeLn((string)json_encode($about));
         } else {
 
             $rows = [];

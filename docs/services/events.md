@@ -71,7 +71,7 @@ Execute all subscriptions for an event in order of priority.
 **Parameters:**
 
 - `$event` (string)
-- `...$arg` (Optional arguments)
+- `...$arg` (mixed): Optional arguments
 
 **Returns:**
 
@@ -87,7 +87,7 @@ $events->doEvent('app.event');
 
 Each event subscriber contains one or more subscriptions.
 
-To create an event subscriber, use the `make:event` [console command](#console-commands).
+To create an event subscriber, use the `php bones make:event` [console command](#console-commands).
 
 ### Caching event subscribers
 
@@ -118,9 +118,15 @@ using `php bones schedule:run`. The response of the scheduler's [run method](htt
 - `app.controller`: Executes when a [controller](../usage/controllers.md) is constructed. The controller's class instance is passed as a parameter.
 - `app.model`: Executes when a [model](../usage/models.md) is constructed. The model's class instance is passed as a parameter. (See [subscription succession](#subscription-succession))
 - `app.service`: Executes when a [service](../usage/services.md) is constructed. The service's class instance is passed as a parameter. (See [subscription succession](#subscription-succession))
-- `bones.exception`: Executes when a `Bayfront\Bones\Exceptions\BonesException` is thrown. 
+- `bones.exception`: Executes when an uncaught exception is handled by Bones.
+This includes exceptions thrown by a console command, but not incorrect usage, such as an unknown command or option.
+This event always executes before `bones.end`, so it does not execute for exceptions thrown during or after `bones.end`.
+Those are still passed to the [exception handler](../usage/exceptions.md#exception-handler).
 This event accepts two parameters: the [Response](response.md) service and the [thrown exception](../usage/exceptions.md).
 - `bones.end`: Executes as the last event. The [Response](response.md) service is passed as a parameter.
+This event executes once per request, including after an exception has been handled,
+or a redirect has been sent using the `Response` service.
+It does not execute if the app calls `exit` for any other reason.
 
 The underlying PHP Hooks library also has its own default events:
 

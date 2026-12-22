@@ -2,6 +2,7 @@
 
 namespace Bayfront\Bones\Application\Kernel\Console\Commands;
 
+use Bayfront\Bones\Application\Kernel\ClassDiscovery;
 use Bayfront\Bones\Application\Utilities\App;
 use Bayfront\Encryptor\Encryptor;
 use Exception;
@@ -26,7 +27,6 @@ class CacheList extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -43,19 +43,28 @@ class CacheList extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
         $return = [];
 
+        /** @var array<string> $return_types */
         $return_types = $input->getOption('type');
 
         if (is_file(App::storagePath('/bones/cache/config'))) {
 
             if (empty($return_types) || in_array('config', $return_types)) {
 
-                $configs = json_decode($this->encryptor->decryptString(file_get_contents(App::storagePath('/bones/cache/config'))), true);
+                try {
+                    $configs = json_decode($this->encryptor->decryptString((string)file_get_contents(App::storagePath('/bones/cache/config'))), true);
+                } catch (Exception) {
+                    $configs = null;
+                }
+
+                if (!is_array($configs)) {
+                    $output->writeln('<error>Unable to read config cache: File is invalid or was encrypted using a different key</error>');
+                    $configs = [];
+                }
 
                 foreach (array_keys($configs) as $config) {
 
@@ -74,7 +83,7 @@ class CacheList extends Command
 
             if (empty($return_types) || in_array('commands', $return_types)) {
 
-                $commands = json_decode(file_get_contents(App::storagePath('/bones/cache/commands.json')), true);
+                $commands = ClassDiscovery::getCached(ClassDiscovery::TYPE_COMMANDS) ?? [];
 
                 foreach ($commands as $command) {
 
@@ -93,7 +102,7 @@ class CacheList extends Command
 
             if (empty($return_types) || in_array('events', $return_types)) {
 
-                $events = json_decode(file_get_contents(App::storagePath('/bones/cache/events.json')), true);
+                $events = ClassDiscovery::getCached(ClassDiscovery::TYPE_EVENTS) ?? [];
 
                 foreach ($events as $event) {
 
@@ -112,7 +121,7 @@ class CacheList extends Command
 
             if (empty($return_types) || in_array('filters', $return_types)) {
 
-                $filters = json_decode(file_get_contents(App::storagePath('/bones/cache/filters.json')), true);
+                $filters = ClassDiscovery::getCached(ClassDiscovery::TYPE_FILTERS) ?? [];
 
                 foreach ($filters as $filter) {
 
@@ -130,7 +139,7 @@ class CacheList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {

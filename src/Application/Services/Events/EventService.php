@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
 
 namespace Bayfront\Bones\Application\Services\Events;
 
@@ -18,9 +18,8 @@ class EventService
 
     /**
      * Return an array of all event subscriptions.
-     * @return array
+     * @return array<mixed>
      */
-
     public function getSubscriptions(): array
     {
         return $this->hooks->getEvents();
@@ -33,10 +32,10 @@ class EventService
      * @return void
      * @throws ServiceException
      */
-
     public function addSubscriptions(EventSubscriberInterface $subscriber): void
     {
 
+        /** @var array<mixed> $subscriptions */
         $subscriptions = $subscriber->getSubscriptions();
 
         foreach ($subscriptions as $subscription) {
@@ -59,10 +58,9 @@ class EventService
      * Execute all subscriptions for an event in order of priority.
      *
      * @param string $event
-     * @param ...$arg
+     * @param mixed ...$arg
      * @return void
      */
-
     public function doEvent(string $event, ...$arg): void
     {
         $this->hooks->doEvent($event, ...$arg);

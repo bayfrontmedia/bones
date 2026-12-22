@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
 
 namespace Bayfront\Bones\Abstracts;
 
@@ -23,16 +23,36 @@ use Whoops\Run;
 abstract class ExceptionHandler
 {
 
+    /**
+     * Get array of data describing the exception.
+     *
+     * @param Response $response
+     * @param Throwable $e
+     * @return array<string, mixed>
+     */
     protected function getDataArray(Response $response, Throwable $e): array
     {
 
         $message = $e->getMessage();
 
+        $status_code_arr = $response->getStatusCode();
+
+        /*
+         * Optionally hide messages of server errors (5xx) outside debug mode,
+         * as they may contain sensitive information.
+         */
+
+        if (!App::isDebug()
+            && App::getConfig('app.hide_exception_messages', false) === true
+            && $status_code_arr['code'] >= 500) {
+            $message = $status_code_arr['phrase'];
+        }
+
         $data = [
             'success' => false,
             'error' => [
-                'status' => (string)$response->getStatusCode()['code'],
-                'error' => $response->getStatusCode()['phrase'],
+                'status' => (string)$status_code_arr['code'],
+                'error' => $status_code_arr['phrase'],
                 'message' => $message,
                 'type' => get_class($e),
                 'code' => (string)$e->getCode(),
@@ -41,7 +61,7 @@ abstract class ExceptionHandler
             ]
         ];
 
-        if (App::getConfig('app.debug')) {
+        if (App::isDebug()) {
 
             $data['meta']['exception'] = [
                 'file' => $e->getFile(),
@@ -59,14 +79,14 @@ abstract class ExceptionHandler
                     'file' => $previous->getFile(),
                     'line' => $previous->getLine(),
                     'trace_as_string' => $previous->getTraceAsString(),
-                    'trace' => $e->getTrace()
+                    'trace' => $previous->getTrace()
                 ];
 
             }
 
             $data['meta']['bones'] = [
                 'version' => App::getBonesVersion(),
-                'debug' => (App::isDebug()) ? 'true' : 'false',
+                'debug' => 'true',
                 'environment' => App::environment(),
                 'elapsed_secs' => App::getElapsedTime()
             ];
@@ -80,25 +100,30 @@ abstract class ExceptionHandler
     /**
      * Create response body.
      *
-     * @param $data
-     *
+     * @param array<mixed> $data
      * @return string
      */
-
-    protected function bodyAsText($data): string
+    protected function bodyAsText(array $data): string
     {
 
-        $body = '<h1>&#x1F6A7; Error: ' . Arr::get($data, 'error.message') . '</h1><ul>';
+        // Escape exception messages
 
-        $body .= '<li><strong>Status:</strong> ' . Arr::get($data, 'error.status') . '</li>';
+        $e = function (mixed $value): string {
+            /** @var scalar|null $value */
+            return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        };
 
-        $body .= '<li><strong>Phrase:</strong> ' . Arr::get($data, 'error.error') . '</li>';
+        $body = '<h1>&#x1F6A7; Error: ' . $e(Arr::get($data, 'error.message')) . '</h1><ul>';
 
-        $body .= '<li><strong>Message:</strong> ' . Arr::get($data, 'error.message') . '</li>';
+        $body .= '<li><strong>Status:</strong> ' . $e(Arr::get($data, 'error.status')) . '</li>';
 
-        $body .= '<li><strong>Code:</strong> ' . Arr::get($data, 'error.code') . '</li>';
+        $body .= '<li><strong>Phrase:</strong> ' . $e(Arr::get($data, 'error.error')) . '</li>';
 
-        $body .= '<li><strong>Timestamp:</strong> ' . Arr::get($data, 'error.timestamp') . '</li>';
+        $body .= '<li><strong>Message:</strong> ' . $e(Arr::get($data, 'error.message')) . '</li>';
+
+        $body .= '<li><strong>Code:</strong> ' . $e(Arr::get($data, 'error.code')) . '</li>';
+
+        $body .= '<li><strong>Timestamp:</strong> ' . $e(Arr::get($data, 'error.timestamp')) . '</li>';
 
         $body .= '</ul>';
 
@@ -116,7 +141,6 @@ abstract class ExceptionHandler
      * @throws NotFoundException
      * @throws ContainerException
      */
-
     public function respond(Response $response, Throwable $e): void
     {
 
@@ -146,15 +170,21 @@ abstract class ExceptionHandler
 
         } else { // Send response as text
 
-            if (App::getConfig('app.debug') === true) {
+            if (App::isDebug()) {
 
                 $run = new Run;
 
                 $handler = new PrettyPageHandler;
 
-                $handler->addDataTable('Error', Arr::get($data, 'error', []));
+                /** @var array<mixed> $error_data */
+                $error_data = Arr::get($data, 'error', []);
 
-                $handler->addDataTable('Bones', Arr::get($data, 'meta.bones', []));
+                /** @var array<mixed> $bones_data */
+                $bones_data = Arr::get($data, 'meta.bones', []);
+
+                $handler->addDataTable('Error', $error_data);
+
+                $handler->addDataTable('Bones', $bones_data);
 
                 $handler->setPageTitle('Error: ' . $e->getMessage());
 
@@ -168,15 +198,24 @@ abstract class ExceptionHandler
 
                 // Attempt to route to controller
 
-                $class_name = rtrim(App::getConfig('app.namespace'), '\\') . '\Controllers\Errors';
+                /** @var string|null $app_namespace */
+                $app_namespace = App::getConfig('app.namespace', 'App\\');
 
-                if (App::getConfig('router.class_namespace')) { // Router is installed - use its namespace
+                $class_name = rtrim((string)$app_namespace, '\\') . '\Controllers\Errors';
 
-                    $class_name = App::getConfig('router.class_namespace') . '\Errors';
+                /** @var string|null $router_namespace */
+                $router_namespace = App::getConfig('router.class_namespace');
+
+                if ($router_namespace) { // Router is installed - use its namespace
+
+                    $class_name = $router_namespace . '\Errors';
 
                 }
 
-                $method = 'error' . Arr::get($data, 'error.status');
+                /** @var string $status */
+                $status = Arr::get($data, 'error.status');
+
+                $method = 'error' . $status;
 
                 if (method_exists($class_name, $method)) {
 

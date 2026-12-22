@@ -25,7 +25,6 @@ class AliasList extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -42,7 +41,6 @@ class AliasList extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
@@ -58,7 +56,9 @@ class AliasList extends Command
 
         }
 
-        $sort = strtolower((string)$input->getOption('sort'));
+        /** @var string|null $sort */
+        $sort = $input->getOption('sort');
+        $sort = strtolower((string)$sort);
 
         if ($sort == 'class') {
             $return = Arr::multisort($return, 'class');
@@ -71,7 +71,7 @@ class AliasList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {

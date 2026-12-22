@@ -188,7 +188,7 @@ For more information, see [console commands](../usage/console.md).
 
 **Parameters:**
 
-- `$key` (string)
+- `$key` (string): Key to retrieve in dot notation
 - `$default = null` (mixed): Default value to return if not existing
 
 **Returns:**
@@ -358,6 +358,10 @@ Create a reproducible keyed hash value.
 - `$algo = 'sha256'` (string): Any valid [hash algorithm](https://www.php.net/manual/en/function.hash-hmac-algos.php)
 - `$binary = false` (bool)
 
+**Returns:**
+
+- (string)
+
 **Example:**
 
 ```php
@@ -384,6 +388,10 @@ the user, database and server.
 - `$password_algo = PASSWORD_DEFAULT` (string): Any valid [password algorithm constant](https://www.php.net/manual/en/password.constants.php)
 - `$options = []` (array): Any valid [algorithm constant options](https://www.php.net/manual/en/password.constants.php)
 
+**Returns:**
+
+- (string): Hashed password
+
 **Example:**
 
 ```php
@@ -404,6 +412,10 @@ Verify a one-way password hash using plaintext data and user-specific key.
 - `$key` (string): User-specific secret/salt
 - `$hashed_password` (string): Password hash created with [createPasswordHash](#createpasswordhash)
 - `$algo = 'sha256'` (string): Any valid [hash algorithm](https://www.php.net/manual/en/function.hash-hmac-algos.php)
+
+**Returns:**
+
+- (bool)
 
 **Example:**
 
@@ -500,16 +512,18 @@ Otherwise, it is overwritten.
 
 **Returns:**
 
-- (mixed)
+- (void)
 
 **Throws:**
 
-- `Bayfront\Container\NotFoundException`
+- `Bayfront\Container\ContainerException`
 
 **Example:**
 
 ```php
-$service = $container->get('Fully\Namespaced\ClassName');
+App::set('Fully\Namespaced\ClassName', function () {
+    return new ClassName();
+});
 ```
 
 <hr />
@@ -522,7 +536,7 @@ Get an entry from the container by its ID or alias.
 
 **Parameters:**
 
-- `$id` (string)
+- `$id` (string): ID or alias
 
 **Returns:**
 
@@ -535,7 +549,7 @@ Get an entry from the container by its ID or alias.
 **Example:**
 
 ```php
-$service = $container->get('Fully\Namespaced\ClassName');
+$service = App::get('Fully\Namespaced\ClassName');
 ```
 
 <hr />
@@ -579,7 +593,7 @@ class ClassName {
 
 $service = App::make('Fully\Namespaced\ClassName', [
     'config' => []
-])
+]);
 ```
 
 <hr />

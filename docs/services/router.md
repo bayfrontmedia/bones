@@ -37,6 +37,17 @@ For example:
 $router->get('/', [Home::class, 'index']);
 ```
 
+### Fallbacks
+
+Fallbacks respond with a `404` HTTP status by default.
+If a fallback is used as a catch-all page (such as for a single-page app), set the status explicitly:
+
+```php
+$router->addFallback('GET', function () use ($response) {
+    $response->setStatusCode(200)->setBody('...')->send();
+});
+```
+
 ## Installation
 
 The router service can be installed with the `php bones install:service --router` [console command](../usage/console.md).

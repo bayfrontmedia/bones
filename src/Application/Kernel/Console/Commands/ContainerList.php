@@ -25,7 +25,6 @@ class ContainerList extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -42,13 +41,12 @@ class ContainerList extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
         $return = [];
 
-        $contents = $this->container->getEntries();
+        $contents = $this->container->getIds();
         $aliases = $this->container->getAliases();
 
         foreach ($contents as $id) {
@@ -71,7 +69,9 @@ class ContainerList extends Command
 
         }
 
-        $sort = strtolower((string)$input->getOption('sort'));
+        /** @var string|null $sort */
+        $sort = $input->getOption('sort');
+        $sort = strtolower((string)$sort);
 
         if ($sort == 'alias') {
             $return = Arr::multisort($return, 'alias');
@@ -82,7 +82,7 @@ class ContainerList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {

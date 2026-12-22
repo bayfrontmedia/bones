@@ -44,7 +44,6 @@ class ScheduleRun extends Command
      *
      * @throws FilesystemException
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
@@ -61,13 +60,13 @@ class ScheduleRun extends Command
 
         $this->events->doEvent('app.schedule.end', $result);
 
-        if (!empty(Arr::get($result, 'jobs', []))) {
+        if (!empty($result['jobs'])) {
 
             $output->writeln('');
 
             $rows = [];
 
-            foreach (Arr::get($result, 'jobs', []) as $label => $job) {
+            foreach ($result['jobs'] as $label => $job) {
 
                 $rows[] = [
                     $label,
@@ -89,7 +88,7 @@ class ScheduleRun extends Command
             $output->writeln('No scheduled jobs due.');
         }
 
-        $output->writeln('<info>Completed running ' . Arr::get($result, 'count', '0') . ' scheduled jobs at ' . Time::getDateTime() . ' (took ' . Arr::get($result, 'elapsed', '0') . ' secs).</info>');
+        $output->writeln('<info>Completed running ' . $result['count'] . ' scheduled jobs at ' . Time::getDateTime() . ' (took ' . $result['elapsed'] . ' secs).</info>');
 
         return Command::SUCCESS;
 

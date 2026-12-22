@@ -8,6 +8,7 @@ use Bayfront\Bones\Exceptions\UndefinedConstantException;
 class Constants
 {
 
+    /** @var array<string, mixed> */
     protected static array $constants = [];
 
     /**
@@ -16,7 +17,6 @@ class Constants
      * @param string $key
      * @return bool
      */
-
     public static function isDefined(string $key): bool
     {
         return isset(self::$constants[$key]);
@@ -26,12 +26,11 @@ class Constants
      * Define constant.
      *
      * @param string $key
-     * @param $value
+     * @param mixed $value
      * @return void
      * @throws ConstantAlreadyDefinedException
      */
-
-    public static function define(string $key, $value): void
+    public static function define(string $key, mixed $value): void
     {
 
         if (self::isDefined($key)) {
@@ -49,7 +48,6 @@ class Constants
      * @return mixed
      * @throws UndefinedConstantException
      */
-
     public static function get(string $key): mixed
     {
 
@@ -64,9 +62,8 @@ class Constants
     /**
      * Return all defined constants.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-
     public static function getAll(): array
     {
         return self::$constants;
@@ -78,7 +75,6 @@ class Constants
      * @param string $key
      * @return void
      */
-
     public static function remove(string $key): void
     {
         if (self::isDefined($key)) {

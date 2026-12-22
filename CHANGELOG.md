@@ -13,6 +13,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities
 
+## [5.4.0]- 2026.12.22
+
+### Added
+
+- Added `Bones::VERSION` constant
+- Added optional `app.trust_proxy_headers`, `app.hide_exception_messages` and `app.throw_deprecations` config values
+- Added `ConsoleUtilities::writeFileAtomic` and `ConsoleUtilities::isValidClassName` methods
+- Added PHPUnit tests, PHPStan analysis and a GitHub Actions workflow
+
+### Changed
+
+- Updated the minimum PHP version to `8.2`, which was already required by the `symfony/console` dependency
+- Updated dependencies
+- Exception handler is registered before the environment is loaded
+- `Bones::start` split into smaller protected methods
+- App exception handler is created using the container, allowing dependencies to be injected
+- Class discovery for console commands, events and filters consolidated into a single class
+- Cache and maintenance mode files are written atomically
+- `cache:save` only caches top-level config files, matching how `App::getConfig` reads them
+- `App::isDebug` used consistently to determine debug mode
+- PHP errors are never displayed when not in debug mode
+- Original error file, line and severity are preserved as the previous exception of `ErrorException`
+
+### Fixed
+
+- Fixed previous exception trace returning the trace of the current exception
+- Fixed unreadable config cache causing all config values to be empty (now falls back to config files)
+- Fixed corrupt commands, events or filters cache silently disabling them (now falls back to scanning directories)
+- Fixed router class namespace matching a namespace that only shares a prefix
+- Fixed router fallbacks responding with a `200` status instead of `404`. 
+Fallbacks used as a catch-all page (e.g. a single-page app) must now set their own status
+- Fixed `bones.end` event not executing on redirects
+- Fixed `bones.end` event not executing when the exception handler exits (e.g. exceptions in debug mode, and PHP `Error` types thrown in console commands)
+- Fixed `bones.exception` event executing after `bones.end` when an exception is thrown during or after `bones.end`. 
+These exceptions are still passed to the exception handler
+- Fixed `bones.exception` event not executing for exceptions thrown by console commands
+- Fixed console commands always returning an exit code of `0`, even when failed. 
+Scripts which run `php bones` commands (e.g. cron, CI or deployments) will now detect failed commands, 
+including `schedule:run` while in maintenance mode
+- Fixed `bones.end` event executing twice when one of its subscriptions throws an exception
+- Fixed failed file writes being undetected, and empty writes being treated as failures, in console commands
+- Fixed `install:key` throwing an uncaught error when `.env` does not exist
+- Fixed `cache:list` failing when a cache file is invalid
+
+### Security
+
+- Maintenance mode allow list no longer trusts client-supplied proxy headers by default (see `app.trust_proxy_headers`)
+- Exception messages are now escaped in HTML error responses
+- `App::isDebug` now defaults to `false` when `app.debug` is not defined
+- `make:*` commands validate the class name argument
+- Migrations table name is validated before use in queries
+
 ## [5.3.8]- 2026.12.05
 
 ### Changed

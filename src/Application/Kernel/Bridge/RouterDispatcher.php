@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
 
 namespace Bayfront\Bones\Application\Kernel\Bridge;
 
@@ -6,6 +6,7 @@ use Bayfront\ArrayHelpers\Arr;
 use Bayfront\Bones\Application\Services\Events\EventService;
 use Bayfront\Bones\Application\Services\Filters\FilterService;
 use Bayfront\Bones\Application\Utilities\App;
+use Bayfront\Bones\Exceptions\HttpException;
 use Bayfront\Bones\Exceptions\ServiceException;
 use Bayfront\Container\Container;
 use Bayfront\Container\ContainerException;
@@ -13,6 +14,7 @@ use Bayfront\Container\NotFoundException;
 use Bayfront\HttpResponse\InvalidStatusCodeException;
 use Bayfront\HttpResponse\Response;
 use Bayfront\RouteIt\DispatchException;
+use Throwable;
 
 /**
  * Used to dispatch a Route-It route using the service container.
@@ -24,8 +26,16 @@ class RouterDispatcher
     protected FilterService $filters;
     protected EventService $events;
     protected Response $response;
+    /** @var array<mixed> */
     protected array $route;
 
+    /**
+     * @param Container $container
+     * @param EventService $events
+     * @param FilterService $filters
+     * @param Response $response
+     * @param array<mixed> $route
+     */
     public function __construct(Container $container, EventService $events, FilterService $filters, Response $response, array $route)
     {
         $this->container = $container;
@@ -41,7 +51,6 @@ class RouterDispatcher
      * @param string $file
      * @return void
      */
-
     protected function safeInclude(string $file): void
     {
         include($file);
@@ -56,8 +65,8 @@ class RouterDispatcher
      * @throws ContainerException
      * @throws ServiceException
      * @throws NotFoundException
+     * @throws Throwable
      */
-
     public function dispatchRoute(): mixed
     {
 
@@ -72,31 +81,112 @@ class RouterDispatcher
 
             $this->events->doEvent('app.dispatch', $route);
 
-            $this->response->redirect(Arr::get($route, 'destination', ''), Arr::get($route, 'status', 302));
+            // Sends the response and exits (bones.end is executed on shutdown)
 
-            return true;
+            /** @var string $url */
+            $url = Arr::get($route, 'destination', '');
+
+            /** @var int $status */
+            $status = Arr::get($route, 'status', 302);
+
+            $this->response->redirect($url, $status);
 
         }
+
+        if (Arr::get($route, 'type') == 'fallback') {
+            return $this->dispatchFallback($route);
+        }
+
+        return $this->dispatchDestination($route);
+
+    }
+
+    /**
+     * Dispatch fallback route using its HTTP status code (404).
+     *
+     * The status is set before dispatching, so it can be overridden by the destination
+     * or by an app.dispatch event subscription.
+     *
+     * @param array<mixed> $route
+     * @return mixed
+     * @throws ContainerException
+     * @throws InvalidStatusCodeException
+     * @throws NotFoundException
+     * @throws ServiceException
+     * @throws Throwable
+     */
+    protected function dispatchFallback(array $route): mixed
+    {
+
+        /** @var int $status */
+        $status = Arr::get($route, 'status', 404);
+        $previous_status = $this->response->getStatusCode()['code'];
+
+        $this->response->setStatusCode($status);
+
+        if (!headers_sent()) {
+            http_response_code($status); // The destination may output without using the response
+        }
+
+        try {
+
+            return $this->dispatchDestination($route);
+
+        } catch (Throwable $e) {
+
+            /*
+             * Unexpected errors must not be reported using the fallback status,
+             * so restore the previous status for the exception handler.
+             *
+             * The status of an HttpException is set intentionally (e.g. App::abort),
+             * so it is not changed.
+             */
+
+            if (!$e instanceof HttpException
+                && $this->response->getStatusCode()['code'] === $status) {
+                $this->response->setStatusCode($previous_status);
+            }
+
+            throw $e;
+
+        }
+
+    }
+
+    /**
+     * Dispatch to the route destination.
+     *
+     * @param array<mixed> $route
+     * @return mixed
+     * @throws ContainerException
+     * @throws NotFoundException
+     * @throws ServiceException
+     */
+    protected function dispatchDestination(array $route): mixed
+    {
 
         if (Arr::get($route, 'type') == 'route' || Arr::get($route, 'type') == 'automap' || Arr::get($route, 'type') == 'fallback') {
 
             // ------------------------- Dispatch -------------------------
 
+            $destination = Arr::get($route, 'destination');
+
             // Callable
 
-            if (is_callable(Arr::get($route, 'destination'))) {
+            if (is_callable($destination)) {
 
                 $this->events->doEvent('app.dispatch', $route);
 
-                return call_user_func(Arr::get($route, 'destination', ''), $this->filters->doFilter('router.parameters', Arr::get($route, 'params', [])));
+                return call_user_func($destination, $this->filters->doFilter('router.parameters', Arr::get($route, 'params', [])));
 
             }
 
             // Array - is_callable returns false when class has a constructor
 
-            if (is_array(Arr::get($route, 'destination'))) {
+            if (is_array($destination)) {
 
-                $dest = Arr::get($route, 'destination');
+                /** @var array{0?: string, 1?: string} $dest */
+                $dest = $destination;
 
                 if (isset($dest[0]) && isset($dest[1]) && method_exists($dest[0], $dest[1])) {
 
@@ -115,13 +205,16 @@ class RouterDispatcher
 
             // File
 
-            if (!is_string(Arr::get($route, 'destination'))) {
+            if (!is_string($destination)) {
                 throw new ServiceException('Router unable to dispatch: invalid destination');
             }
 
-            if (str_starts_with(Arr::get($route, 'destination', ''), '@')) {
+            if (str_starts_with($destination, '@')) {
 
-                $file = App::getConfig('router.files_root_path') . '/' . ltrim(Arr::get($route, 'destination', ''), '@');
+                /** @var string|null $files_root_path */
+                $files_root_path = App::getConfig('router.files_root_path');
+
+                $file = $files_root_path . '/' . ltrim($destination, '@');
 
                 if (is_file($file)) {
 
@@ -139,18 +232,28 @@ class RouterDispatcher
 
             // Class:method
 
-            $loc = explode(':', Arr::get($route, 'destination', ''), 2);
+            $loc = explode(':', $destination, 2);
 
             if (isset($loc[1])) { // Dispatch to Class:method
 
-                if (App::getConfig('router.class_namespace') == ''
-                    || str_starts_with($loc[0], App::getConfig('router.class_namespace'))) {
+                /** @var string|null $class_namespace */
+                $class_namespace = App::getConfig('router.class_namespace', '');
+                $class_namespace = rtrim((string)$class_namespace, '\\');
+
+                /*
+                 * A class which exists in a namespace that only shares a prefix
+                 * (e.g. App\ControllersV2) is already fully namespaced.
+                 */
+
+                if ($class_namespace == ''
+                    || str_starts_with(ltrim($loc[0], '\\'), $class_namespace . '\\')
+                    || (str_starts_with($loc[0], $class_namespace) && class_exists($loc[0]))) {
 
                     $class_name = $loc[0];
 
                 } else {
 
-                    $class_name = App::getConfig('router.class_namespace') . '\\' . $loc[0];
+                    $class_name = $class_namespace . '\\' . $loc[0];
 
                 }
 

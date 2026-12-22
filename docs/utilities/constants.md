@@ -18,7 +18,7 @@ Instead of using these constants directly, it is suggested to use the associated
 - `APP_STORAGE_PATH` - Path to the application's `/storage` directory
 - `BONES_BASE_PATH` - Base path to Bones
 - `BONES_RESOURCES_PATH` - Path to the Bones `/resources` directory
-- `BONES_VERSION` - Currently installed Bones version
+- `BONES_VERSION` - Currently installed Bones version (also available as `Bayfront\Bones\Bones::VERSION`)
 
 ## Methods
 

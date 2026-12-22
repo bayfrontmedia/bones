@@ -26,7 +26,6 @@ class MigrationList extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -44,26 +43,35 @@ class MigrationList extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
         $migrations_table = App::getConfig('app.migrations_table', 'migrations');
 
-        $db = (string)$input->getOption('db');
+        if (!is_string($migrations_table) || preg_match('/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$/', $migrations_table) !== 1) {
+            $output->writeln('<error>Invalid migrations table name: Only letters, numbers, underscores and an optional schema prefix are allowed</error>');
+            return Command::FAILURE;
+        }
+
+        /** @var string|null $db */
+        $db = $input->getOption('db');
+        $db = (string)$db;
 
         if ($db !== '') {
             $this->db->useConnection($db);
         }
 
         try {
+            /** @var array<array{id: int, name: string, batch: int}> $return */
             $return = $this->db->select("SELECT id, name, batch FROM $migrations_table ORDER BY batch, name");
         } catch (Exception) {
             $output->writeln('<info>No migrations found: Valid migrations table does not exist.</info>');
             return Command::SUCCESS;
         }
 
-        $sort = strtolower((string)$input->getOption('sort'));
+        /** @var string|null $sort */
+        $sort = $input->getOption('sort');
+        $sort = strtolower((string)$sort);
 
         if ($sort == 'id') {
             $return = Arr::multisort($return, 'id');
@@ -74,7 +82,7 @@ class MigrationList extends Command
         // Return
 
         if ($input->getOption('json')) {
-            $output->writeLn(json_encode($return));
+            $output->writeLn((string)json_encode($return));
         } else {
 
             if (empty($return)) {

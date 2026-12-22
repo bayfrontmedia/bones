@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
 
 namespace Bayfront\Bones\Application\Services\Filters;
 
@@ -18,9 +18,9 @@ class FilterService
 
     /**
      * Return an array of all filter subscriptions.
-     * @return array
+     *
+     * @return array<mixed>
      */
-
     public function getSubscriptions(): array
     {
         return $this->hooks->getFilters();
@@ -33,10 +33,10 @@ class FilterService
      * @return void
      * @throws ServiceException
      */
-
     public function addSubscriptions(FilterSubscriberInterface $subscriber): void
     {
 
+        /** @var array<mixed> $subscriptions */
         $subscriptions = $subscriber->getSubscriptions();
 
         foreach ($subscriptions as $subscription) {
@@ -59,11 +59,10 @@ class FilterService
      * Execute all subscriptions for a filter in order of priority.
      *
      * @param string $name
-     * @param $value
+     * @param mixed $value
      * @return mixed
      */
-
-    public function doFilter(string $name, $value): mixed
+    public function doFilter(string $name, mixed $value): mixed
     {
         return $this->hooks->doFilter($name, $value);
     }

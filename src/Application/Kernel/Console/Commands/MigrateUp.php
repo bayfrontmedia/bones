@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
 
 namespace Bayfront\Bones\Application\Kernel\Console\Commands;
 
@@ -9,6 +9,7 @@ use Bayfront\Container\Container;
 use Bayfront\SimplePdo\Db;
 use Exception;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
@@ -34,7 +35,6 @@ class MigrateUp extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 
@@ -51,12 +51,17 @@ class MigrateUp extends Command
      * @return int
      * @throws Exception
      */
-
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
 
         $migrations_table = App::getConfig('app.migrations_table', 'migrations');
 
+        if (!is_string($migrations_table) || preg_match('/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$/', $migrations_table) !== 1) {
+            $output->writeln('<error>Invalid migrations table name: Only letters, numbers, underscores and an optional schema prefix are allowed</error>');
+            return Command::FAILURE;
+        }
+
+        /** @var array<mixed> $migrations */
         $migrations = $this->filters->doFilter('bones.migrations', []);
 
         if (empty($migrations)) {
@@ -66,7 +71,9 @@ class MigrateUp extends Command
 
         // Migration files exist.
 
-        $db = (string)$input->getOption('db');
+        /** @var string|null $db */
+        $db = $input->getOption('db');
+        $db = (string)$db;
 
         if ($db !== '') {
             $this->db->useConnection($db);
@@ -83,9 +90,6 @@ class MigrateUp extends Command
 
         // Get all migrations which have not yet run
 
-        /**
-         * @var MigrationInterface $migration
-         */
         foreach ($migrations as $k => $migration) {
 
             if (!$migration instanceof MigrationInterface) {
@@ -101,8 +105,7 @@ class MigrateUp extends Command
 
         }
 
-        // $migrations contain only migrations which have not yet run
-
+        /** @var array<MigrationInterface> $migrations (Contains only migrations which have not yet run) */
         if (empty($migrations)) {
             $output->writeln('<info>No migrations to run.</info>');
             return Command::SUCCESS;
@@ -110,6 +113,7 @@ class MigrateUp extends Command
 
         // Get next batch number
 
+        /** @var int|numeric-string|null $batch_num */
         $batch_num = $this->db->single("SELECT MAX(batch) AS max FROM $migrations_table");
 
         if (!$batch_num) {
@@ -136,10 +140,10 @@ class MigrateUp extends Command
 
         if (!$input->getOption('force')) {
 
+            /** @var QuestionHelper $helper */
             $helper = $this->getHelper('question');
             $question = new ConfirmationQuestion('Continue with this action? [y/n]', false);
 
-            /** @noinspection PhpPossiblePolymorphicInvocationInspection */
             if (!$helper->ask($input, $output, $question)) {
 
                 $output->writeln('<info>Migration aborted!</info>');
