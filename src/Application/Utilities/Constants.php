@@ -32,7 +32,7 @@ class Constants
      * @throws ConstantAlreadyDefinedException
      */
 
-    public static function define(string $key, $value): void
+    public static function define(string $key, mixed $value): void
     {
 
         if (self::isDefined($key)) {

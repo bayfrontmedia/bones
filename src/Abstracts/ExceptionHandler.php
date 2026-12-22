@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
 
 namespace Bayfront\Bones\Abstracts;
 
@@ -103,7 +103,7 @@ abstract class ExceptionHandler
      * @param array<mixed> $data
      * @return string
      */
-    protected function bodyAsText($data): string
+    protected function bodyAsText(array $data): string
     {
 
         // Escape exception messages

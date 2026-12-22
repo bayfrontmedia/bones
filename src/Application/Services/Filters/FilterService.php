@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
 
 namespace Bayfront\Bones\Application\Services\Filters;
 
@@ -62,7 +62,7 @@ class FilterService
      * @param mixed $value
      * @return mixed
      */
-    public function doFilter(string $name, $value): mixed
+    public function doFilter(string $name, mixed $value): mixed
     {
         return $this->hooks->doFilter($name, $value);
     }

@@ -16,7 +16,6 @@ class InstallKey extends Command
     /**
      * @return void
      */
-
     protected function configure(): void
     {
 

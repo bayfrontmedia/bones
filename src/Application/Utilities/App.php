@@ -1,4 +1,6 @@
-<?php /** @noinspection PhpUnused */
+<?php /** @noinspection PhpPluralMixedCanBeReplacedWithArrayInspection */
+
+/** @noinspection PhpUnused */
 
 namespace Bayfront\Bones\Application\Utilities;
 
@@ -84,7 +86,7 @@ class App
      * @param mixed $default (Default value to return if not existing)
      * @return mixed
      */
-    public static function getEnv(string $key, $default = null): mixed
+    public static function getEnv(string $key, mixed $default = null): mixed
     {
 
         if (isset($_ENV[$key])) {
