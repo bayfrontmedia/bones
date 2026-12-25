@@ -13,6 +13,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities
 
+## [5.5.0]- 2026.12.25
+
+### Added
+
+- Added optional `app.request.trusted_proxies` and `app.request.ip_headers` config values
+
+### Changed
+
+- Updated `php-http-request` dependency to `v3.3`
+- Forwarded headers are only used by `Request` methods (e.g. `getIp` and `isHttps`) when the connection is from a proxy 
+listed in `app.request.trusted_proxies`. Apps behind a proxy must define this value
+- Maintenance mode allow list must use `localhost` instead of `::1` to allow the IPv6 loopback address
+
+### Removed
+
+- Removed `app.trust_proxy_headers` config value (replaced by `app.request.trusted_proxies`)
+- Removed protected `Bones::getMaintenanceClientIp` method
+
 ## [5.4.0]- 2026.12.22
 
 ### Added

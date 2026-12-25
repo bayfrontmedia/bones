@@ -99,6 +99,96 @@ class HttpTest extends BonesTestCase
 
     }
 
+    /**
+     * @dataProvider trustedProxies
+     * @param array<string, string> $env
+     */
+    public function testMaintenanceModeTrustedProxies(string $request, array $env, bool $allowed): void
+    {
+
+        $this->writeFile($this->dir . '/storage/bones/down.json', '{"allow":["10.0.0.2"]}');
+        $this->writeRequestConfig($request);
+
+        $result = $this->runHttp('/', $env);
+
+        $this->assertSame($allowed, $result['output'] === 'home', $result['output']);
+        $this->assertSame(!$allowed, $result['status'] === '503');
+
+    }
+
+    /**
+     * The direct connection is from 10.0.0.1, unless defined otherwise.
+     *
+     * @return array<string, array{string, array<string, string>, bool}>
+     */
+    public function trustedProxies(): array
+    {
+
+        $forwarded = ['TEST_FORWARDED_FOR' => '10.0.0.2'];
+
+        return [
+            'exact IP' => ["['trusted_proxies' => ['10.0.0.1']]", $forwarded, true],
+            'CIDR range' => ["['trusted_proxies' => ['10.0.0.0/31']]", $forwarded, true],
+            'client not allowed' => ["['trusted_proxies' => ['10.0.0.1']]", ['TEST_FORWARDED_FOR' => '10.0.0.3'], false],
+            'spoofed address prepended by client' => ["['trusted_proxies' => ['10.0.0.1']]", ['TEST_FORWARDED_FOR' => '10.0.0.2, 10.0.0.3'], false],
+            'connection not from trusted proxy' => ["['trusted_proxies' => ['10.0.0.9']]", $forwarded, false],
+            'no trusted proxies' => ["['trusted_proxies' => []]", $forwarded, false],
+            'null does not trust all clients' => ["['trusted_proxies' => null]", $forwarded, false],
+            'custom header' => ["['trusted_proxies' => ['10.0.0.1'], 'ip_headers' => ['X-Real-IP']]", ['TEST_REAL_IP' => '10.0.0.2'], true],
+            'header not listed' => ["['trusted_proxies' => ['10.0.0.1'], 'ip_headers' => ['X-Real-IP']]", $forwarded, false]
+        ];
+
+    }
+
+    public function testTrustedProxiesFromEnvironment(): void
+    {
+
+        // Config must not be read until the environment is loaded
+
+        $this->writeFile($this->dir . '/.env', "TRUSTED_PROXY=10.0.0.1\n");
+        $this->writeFile($this->dir . '/storage/bones/down.json', '{"allow":["10.0.0.2"]}');
+        $this->writeRequestConfig("['trusted_proxies' => [\\Bayfront\\Bones\\Application\\Utilities\\App::getEnv('TRUSTED_PROXY', '')]]");
+
+        $this->assertSame('home', $this->runHttp('/', ['TEST_FORWARDED_FOR' => '10.0.0.2'])['output']);
+
+    }
+
+    public function testInvalidTrustedProxy(): void
+    {
+
+        $this->writeRequestConfig("['trusted_proxies' => ['invalid']]");
+
+        $result = $this->runHttp('/');
+
+        $this->assertSame('500', $result['status']);
+        $this->assertStringContainsString('Invalid trusted proxy: invalid', $result['output']);
+
+    }
+
+    public function testTrustedProxiesMustBeArray(): void
+    {
+
+        $this->writeRequestConfig("['trusted_proxies' => '10.0.0.1']");
+
+        $result = $this->runHttp('/');
+
+        $this->assertSame('500', $result['status']);
+        $this->assertStringContainsString('must be arrays', $result['output']);
+
+    }
+
+    /**
+     * Add the request array to the app config file.
+     */
+    private function writeRequestConfig(string $request): void
+    {
+
+        $file = $this->dir . '/config/app.php';
+
+        $this->writeFile($file, str_replace('return [', "return [\n    'request' => " . $request . ',', $this->readFile($file)));
+
+    }
+
     public function testConfigWarningIsNotConvertedToException(): void
     {
 

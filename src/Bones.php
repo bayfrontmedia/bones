@@ -81,7 +81,7 @@ class Bones
     /**
      * Current Bones version.
      */
-    public const VERSION = '5.4.0';
+    public const VERSION = '5.5.0';
 
     /** @var Container */
     public static Container $container;
@@ -208,6 +208,10 @@ class Bones
         // ------------------------- Check for required files and config -------------------------
 
         $this->validateApp();
+
+        // ------------------------- Request -------------------------
+
+        $this->configureRequest();
 
         // ------------------------- Events and filters (required) -------------------------
 
@@ -456,6 +460,29 @@ class Bones
         ])) {
             throw new InvalidConfigurationException('Unable to start app: invalid configuration');
         }
+
+    }
+
+    /**
+     * Set the proxies and headers trusted to determine the client IP address and protocol.
+     *
+     * A NULL value (e.g. an undefined environment variable) uses the default, as passing NULL
+     * trusted proxies to the request would trust forwarded headers from any client.
+     *
+     * @return void
+     * @throws InvalidConfigurationException
+     */
+    protected function configureRequest(): void
+    {
+
+        $trusted_proxies = App::getConfig('app.request.trusted_proxies') ?? [];
+        $ip_headers = App::getConfig('app.request.ip_headers') ?? ['X-Forwarded-For'];
+
+        if (!is_array($trusted_proxies) || !is_array($ip_headers)) {
+            throw new InvalidConfigurationException('Unable to start app: request.trusted_proxies and request.ip_headers must be arrays');
+        }
+
+        Request::setTrustedProxies(array_filter($trusted_proxies, 'is_string'), array_filter($ip_headers, 'is_string'));
 
     }
 
@@ -748,27 +775,6 @@ class Bones
     }
 
     /**
-     * Return IP address of the client used to check the maintenance mode allow list.
-     *
-     * Proxy headers (e.g. X-Forwarded-For) can be set by any client, so they are only
-     * used when the app.trust_proxy_headers config value is TRUE.
-     *
-     * @return string
-     */
-    protected function getMaintenanceClientIp(): string
-    {
-
-        if (App::getConfig('app.trust_proxy_headers', false) === true) {
-            return Request::getIp();
-        }
-
-        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-
-        return is_string($ip) ? $ip : '';
-
-    }
-
-    /**
      * @param Response $response
      * @param EventService $events
      * @param FilterService $filters
@@ -801,7 +807,7 @@ class Bones
                 $down = [];
             }
 
-            if (!in_array($this->getMaintenanceClientIp(), (array)Arr::get($down, 'allow', []), true)) {
+            if (!in_array(Request::getIp(), (array)Arr::get($down, 'allow', []), true)) {
                 /** @var string|null $message */
                 $message = Arr::get($down, 'message', '');
 

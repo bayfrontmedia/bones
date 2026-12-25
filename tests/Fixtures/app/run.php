@@ -35,6 +35,10 @@ if ($interface === App::INTERFACE_HTTP) {
         $_SERVER['HTTP_X_FORWARDED_FOR'] = getenv('TEST_FORWARDED_FOR');
     }
 
+    if (getenv('TEST_REAL_IP')) {
+        $_SERVER['HTTP_X_REAL_IP'] = getenv('TEST_REAL_IP');
+    }
+
     ob_start(); // Same as a web server using output buffering
 
     register_shutdown_function(function (): void {
