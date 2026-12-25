@@ -62,27 +62,34 @@ The following optional values may also be defined in the app config file:
 ```php
 return [
     // ...
+    'request' => [
+        'trusted_proxies' => [], // Exact IP addresses or CIDR ranges (IPv4 or IPv6). Use an empty array if not behind a proxy
+        'ip_headers' => ['X-Forwarded-For'] // Headers used to detect the client IP address, in order of priority
+    ],
     'migrations_table' => 'migrations', // Name of the database migrations table
-    'trust_proxy_headers' => false, // Use proxy headers (e.g. X-Forwarded-For) to determine the client IP in maintenance mode
     'hide_exception_messages' => false, // Hide messages of 5xx exceptions when not in debug mode
     'throw_deprecations' => true, // Convert PHP deprecation notices into exceptions
 ];
 ```
+
+### request
+
+Used to determine the client IP address and protocol, including the IP address checked against the
+[maintenance mode](console.md) allow list. Valid keys are:
+
+- `trusted_proxies`: Array of proxies whose forwarded headers are trusted. Default: `[]` (forwarded headers are never used).
+- `ip_headers`: Array of headers used to detect the client IP address. Only include headers which are set or appended to by your proxy.
+Default: `['X-Forwarded-For']`.
+
+The proxy must also set or overwrite `X-Forwarded-Proto`, which is used to detect HTTPS.
+
+For more information, see [setTrustedProxies](https://github.com/bayfrontmedia/php-http-request#settrustedproxies).
 
 ### migrations_table
 
 Name of the table used for [database migrations](../services/db.md). 
 May only contain letters, numbers and underscores, with an optional schema prefix (e.g. `schema.migrations`).
 Default: `migrations`.
-
-### trust_proxy_headers
-
-When Bones is in [maintenance mode](console.md), only IP addresses in the allow list can access the app.
-By default, the IP address of the direct connection (`REMOTE_ADDR`) is used, since proxy headers such as
-`X-Forwarded-For` can be set by any client.
-
-If your app is behind a trusted reverse proxy or load balancer which overwrites these headers,
-set this value to `true` to determine the client IP from the proxy headers. Default: `false`.
 
 ### hide_exception_messages
 

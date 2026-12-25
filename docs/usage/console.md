@@ -22,7 +22,8 @@ Command line functionality includes:
 # Put Bones into maintenance mode
 php bones down
 # Comma-separated IP's to allow
-# (See the trust_proxy_headers app config value if behind a proxy)
+# (See the "request" app config values if behind a proxy)
+# (Use "localhost" to allow the IPv6 loopback address, ::1)
 php bones down --allow=1.1.1.1,2.2.2.2
 # Message to be returned
 php bones down --message="Message to be returned"
